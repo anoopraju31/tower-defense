@@ -4,8 +4,8 @@ import { BruteForceIndex } from '../../src/adapters/spatial/brute-force-index';
 import { Mulberry32Rng } from '../../src/adapters/rng/mulberry32';
 import { createGameMap } from '../../src/core/map/game-map';
 import type { MapDefinition } from '../../src/core/map/map-types';
-import { createContentTables } from '../../src/core/content/types';
 import type { EnemyTypeDef, TowerTypeDef } from '../../src/core/content/types';
+import { buildContent } from '../../src/core/content/validate';
 import { Simulation } from '../../src/core/simulation';
 import { createBaselineSystems } from '../../src/core/systems/baseline-systems';
 import { Pipeline } from '../../src/core/systems/pipeline';
@@ -23,6 +23,7 @@ export const TEST_TOWERS: readonly TowerTypeDef[] = [
   {
     id: 'rapid',
     name: 'Rapid',
+    behavior: 'projectile',
     tiers: [
       { cost: 50, damage: 2, range: 96, cooldownTicks: 10, projectileSpeed: 600 },
       { cost: 40, damage: 3, range: 112, cooldownTicks: 8, projectileSpeed: 650 },
@@ -81,7 +82,7 @@ export function makeTestWorld(options: TestWorldOptions = {}) {
   const events = new EventQueue();
   const world = createWorld({
     map: createGameMap(options.map ?? TEST_MAP),
-    content: createContentTables(TEST_TOWERS, TEST_ENEMIES),
+    content: buildContent({ towers: TEST_TOWERS, enemies: TEST_ENEMIES }),
     spatial: new BruteForceIndex(),
     rng: new Mulberry32Rng(options.seed ?? 1),
     events,

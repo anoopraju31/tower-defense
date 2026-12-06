@@ -11,7 +11,6 @@ import { InputController } from '../app/input/input-controller';
 import { RafScheduler } from '../app/loop/raf-scheduler';
 import { createUiState } from '../app/ui-state';
 import { observeCanvasSize } from '../app/view/canvas-size';
-import { createContentTables } from '../core/content/types';
 import { createGameMap } from '../core/map/game-map';
 import type { Renderer } from '../core/ports/renderer';
 import type { SpatialIndex } from '../core/ports/spatial-index';
@@ -21,7 +20,7 @@ import { Pipeline } from '../core/systems/pipeline';
 import { EventQueue } from '../core/world/event-queue';
 import { createWorld, DEFAULT_WORLD_CONFIG } from '../core/world/world';
 import { MEADOW_MAP } from '../data/maps/meadow';
-import { PLACEHOLDER_ENEMIES, PLACEHOLDER_TOWERS } from '../data/placeholder-content';
+import { loadGameContent } from '../data/content';
 import { sandboxSchedule, SHOWCASE_COMMANDS, SHOWCASE_MONEY } from '../data/scenarios/sandbox';
 import { Canvas2DBaselineRenderer } from '../render/canvas2d/canvas2d-baseline-renderer';
 import { mountDevReadout } from '../ui/dev-readout';
@@ -94,7 +93,7 @@ export function bootstrap(options: BootstrapOptions): AppHandle {
   const events = new EventQueue();
   const world = createWorld({
     map: createGameMap(MEADOW_MAP),
-    content: createContentTables(PLACEHOLDER_TOWERS, PLACEHOLDER_ENEMIES),
+    content: loadGameContent(),
     spatial: resolve('index', flags.get('index'), 'brute', SPATIAL_INDEXES, warn)(),
     rng: new Mulberry32Rng(flags.get('seed')),
     events,

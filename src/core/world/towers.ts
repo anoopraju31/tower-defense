@@ -1,10 +1,10 @@
 // Spec: SIM-02, APP-02. Tower creation and tier stats; used by command handlers (1.8) and tests.
 import { NO_ENTITY } from '../constants';
-import type { TowerTierDef } from '../content/types';
+import type { TowerTier } from '../content/types';
 import type { TowerRecord } from './records';
 import type { World } from './world';
 
-export function applyTier(tower: TowerRecord, tier: number, def: TowerTierDef): void {
+export function applyTier(tower: TowerRecord, tier: number, def: TowerTier): void {
   tower.tier = tier;
   tower.damage = def.damage;
   tower.range = def.range;

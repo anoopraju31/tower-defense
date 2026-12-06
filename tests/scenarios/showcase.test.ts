@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { NullMetrics } from '../../src/adapters/metrics/null-metrics';
 import { Mulberry32Rng } from '../../src/adapters/rng/mulberry32';
 import { BruteForceIndex } from '../../src/adapters/spatial/brute-force-index';
-import { createContentTables } from '../../src/core/content/types';
 import { createGameMap } from '../../src/core/map/game-map';
 import { Simulation } from '../../src/core/simulation';
 import { createBaselineSystems } from '../../src/core/systems/baseline-systems';
@@ -11,7 +10,7 @@ import { Pipeline } from '../../src/core/systems/pipeline';
 import { EventQueue } from '../../src/core/world/event-queue';
 import { createWorld, DEFAULT_WORLD_CONFIG } from '../../src/core/world/world';
 import { MEADOW_MAP } from '../../src/data/maps/meadow';
-import { PLACEHOLDER_ENEMIES, PLACEHOLDER_TOWERS } from '../../src/data/placeholder-content';
+import { loadGameContent } from '../../src/data/content';
 import { sandboxSchedule, SHOWCASE_COMMANDS, SHOWCASE_MONEY } from '../../src/data/scenarios/sandbox';
 
 describe('showcase scenario (shipped data)', () => {
@@ -19,7 +18,7 @@ describe('showcase scenario (shipped data)', () => {
     const events = new EventQueue();
     const world = createWorld({
       map: createGameMap(MEADOW_MAP),
-      content: createContentTables(PLACEHOLDER_TOWERS, PLACEHOLDER_ENEMIES),
+      content: loadGameContent(),
       spatial: new BruteForceIndex(),
       rng: new Mulberry32Rng(1),
       events,
