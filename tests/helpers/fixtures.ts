@@ -1,10 +1,14 @@
 // Shared deterministic fixtures for headless tests. Grows step by step (map in 1.3, systems in 1.4+).
+import { NullMetrics } from '../../src/adapters/metrics/null-metrics';
 import { BruteForceIndex } from '../../src/adapters/spatial/brute-force-index';
 import { Mulberry32Rng } from '../../src/adapters/rng/mulberry32';
 import { createGameMap } from '../../src/core/map/game-map';
 import type { MapDefinition } from '../../src/core/map/map-types';
 import { createContentTables } from '../../src/core/content/types';
 import type { EnemyTypeDef, TowerTypeDef } from '../../src/core/content/types';
+import { Simulation } from '../../src/core/simulation';
+import { createBaselineSystems } from '../../src/core/systems/baseline-systems';
+import { Pipeline } from '../../src/core/systems/pipeline';
 import { EventQueue } from '../../src/core/world/event-queue';
 import { createWorld, DEFAULT_WORLD_CONFIG } from '../../src/core/world/world';
 import type { SpawnEntry, WorldConfig } from '../../src/core/world/world';
@@ -85,4 +89,11 @@ export function makeTestWorld(options: TestWorldOptions = {}) {
     schedule: options.schedule,
   });
   return { world, events };
+}
+
+/** A world plus the full baseline pipeline, ready to step. */
+export function makeTestSimulation(options: TestWorldOptions = {}) {
+  const { world, events } = makeTestWorld(options);
+  const sim = new Simulation(world, new Pipeline(createBaselineSystems(), new NullMetrics()));
+  return { sim, world, events };
 }

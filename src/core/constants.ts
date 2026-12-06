@@ -7,3 +7,6 @@ export const TICK_MS = 1000 / SIM_HZ;
 
 /** "No entity" sentinel for EntityId fields (glossary: EntityId). */
 export const NO_ENTITY = -1;
+
+/** Collision radius of a projectile, world units (SIM-07). */
+export const PROJECTILE_RADIUS = 3;
