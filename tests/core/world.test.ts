@@ -19,9 +19,16 @@ describe('SIM-02 world', () => {
     expect(world.enemies.layout).toBe('objects');
   });
 
+  it('towerAt covers every tile and starts empty (invariant 5)', () => {
+    const { world } = makeTestWorld();
+    expect(world.towerAt.length).toBe(world.map.width * world.map.height);
+    expect(world.towerAt.every((id) => id === -1)).toBe(true);
+  });
+
   it('uses store capacities from config', () => {
     const base = makeTestWorld().world;
     const world = createWorld({
+      map: base.map,
       content: base.content,
       spatial: base.spatial,
       rng: base.rng,

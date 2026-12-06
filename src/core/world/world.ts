@@ -1,5 +1,7 @@
 // Spec: SIM-02 §World.
 import type { ContentTables } from '../content/types';
+import { NO_ENTITY } from '../constants';
+import type { GameMap } from '../map/game-map';
 import type { EventSink } from '../ports/events';
 import type { Rng } from '../ports/rng';
 import type { SpatialIndex } from '../ports/spatial-index';
@@ -42,6 +44,9 @@ export interface World {
   status: GameStatus;
   readonly config: WorldConfig;
   readonly content: ContentTables;
+  readonly map: GameMap;
+  /** Per tile (`ty * map.width + tx`): id of the tower on it, or NO_ENTITY. Updated by place/sell only. */
+  readonly towerAt: Int32Array;
   readonly enemies: EnemyStore;
   readonly towers: TowerStore;
   readonly projectiles: ProjectileStore;
@@ -56,6 +61,7 @@ export interface World {
 export type ReadonlyWorld = Readonly<World>;
 
 export interface CreateWorldOptions {
+  readonly map: GameMap;
   readonly content: ContentTables;
   readonly spatial: SpatialIndex;
   readonly rng: Rng;
@@ -70,6 +76,8 @@ export function createWorld(options: CreateWorldOptions): World {
     status: 'playing',
     config,
     content: options.content,
+    map: options.map,
+    towerAt: new Int32Array(options.map.width * options.map.height).fill(NO_ENTITY),
     enemies: new ObjectStore(config.capacity.enemies, makeEnemyRecord),
     towers: new ObjectStore(config.capacity.towers, makeTowerRecord),
     projectiles: new ObjectStore(config.capacity.projectiles, makeProjectileRecord),

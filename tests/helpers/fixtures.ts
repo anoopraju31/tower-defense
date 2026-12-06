@@ -1,6 +1,8 @@
 // Shared deterministic fixtures for headless tests. Grows step by step (map in 1.3, systems in 1.4+).
 import { Mulberry32Rng } from '../../src/adapters/rng/mulberry32';
 import type { SpatialIndex } from '../../src/core/ports/spatial-index';
+import { createGameMap } from '../../src/core/map/game-map';
+import type { MapDefinition } from '../../src/core/map/map-types';
 import { createContentTables } from '../../src/core/content/types';
 import type { EnemyTypeDef, TowerTypeDef } from '../../src/core/content/types';
 import { EventQueue } from '../../src/core/world/event-queue';
@@ -34,7 +36,47 @@ const EMPTY_INDEX: SpatialIndex = {
   queryRect: () => 0,
 };
 
+/**
+ * 12x8 test map, tile size 32. Two spawns (west and north) merging into one corridor to the base at (11, 4).
+ *   path 0: (0,2) -> (5,2) -> (5,4) -> (11,4)       length = (5 + 2 + 6) tiles = 13 tiles = 416 units
+ *   path 1: (8,0) -> (8,4) -> (11,4)                length = (4 + 3) tiles = 7 tiles = 224 units
+ */
+export const TEST_MAP: MapDefinition = {
+  id: 'test',
+  name: 'Test Map',
+  tileSize: 32,
+  rows: [
+    '............',
+    '............',
+    '............',
+    '............',
+    '............',
+    '............',
+    '..........x.',
+    '............',
+  ],
+  paths: [
+    {
+      points: [
+        [0, 2],
+        [5, 2],
+        [5, 4],
+        [11, 4],
+      ],
+    },
+    {
+      points: [
+        [8, 0],
+        [8, 4],
+        [11, 4],
+      ],
+    },
+  ],
+  base: [11, 4],
+};
+
 export interface TestWorldOptions {
+  map?: MapDefinition;
   seed?: number;
   config?: Partial<WorldConfig>;
 }
@@ -42,6 +84,7 @@ export interface TestWorldOptions {
 export function makeTestWorld(options: TestWorldOptions = {}) {
   const events = new EventQueue();
   const world = createWorld({
+    map: createGameMap(options.map ?? TEST_MAP),
     content: createContentTables(TEST_TOWERS, TEST_ENEMIES),
     spatial: EMPTY_INDEX,
     rng: new Mulberry32Rng(options.seed ?? 1),
