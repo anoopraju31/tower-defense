@@ -11,11 +11,11 @@ memory, and make iteration pointer-chasing. The brief asks for stable memory ove
 
 ## Options considered
 
-| Option | Pros | Cons |
-|---|---|---|
-| Object per entity (array of objects) | Readable, idiomatic | Allocation per spawn; GC pauses; hidden-class drift if fields are added late; removal by `splice` is O(n) |
-| Object pool | Fewer allocations | Still pointer-chasing; pooled objects stay large; easy to leak stale references |
-| **SoA typed arrays + swap-remove + free list** | Zero allocation after init; contiguous columns; O(1) add/remove; trivially copyable for workers or GPU upload | Less readable; IDs need generations to detect stale handles; fixed capacity |
+| Option                                         | Pros                                                                                                          | Cons                                                                                                      |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Object per entity (array of objects)           | Readable, idiomatic                                                                                           | Allocation per spawn; GC pauses; hidden-class drift if fields are added late; removal by `splice` is O(n) |
+| Object pool                                    | Fewer allocations                                                                                             | Still pointer-chasing; pooled objects stay large; easy to leak stale references                           |
+| **SoA typed arrays + swap-remove + free list** | Zero allocation after init; contiguous columns; O(1) add/remove; trivially copyable for workers or GPU upload | Less readable; IDs need generations to detect stale handles; fixed capacity                               |
 
 ## Decision
 

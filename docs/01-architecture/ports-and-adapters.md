@@ -5,18 +5,18 @@ adapter is live, from feature flags. Definitions live in code (`src/core/ports/*
 
 ## Catalog
 
-| Port | Purpose | Baseline adapter (Phases 1–4) | Optimized adapter (Phase 6) | Flag | Spec |
-|---|---|---|---|---|---|
-| `System` | One step of the tick pipeline | Naive systems | Layout-specialized systems | (via `store`) | SIM-04 |
-| `EntityStore` | Lifecycle of one entity kind | `ObjectStore` (object per entity) | `SoaStore` (typed arrays, swap-remove, free list) | `store` | SIM-02, ADR-003 |
-| `SpatialIndex` | Broad-phase "who is near (x, y)" | `BruteForceIndex` | `UniformGridIndex` (counting sort) | `index` | SIM-05, ADR-004 |
-| `TargetingStrategy` | Pick one target from candidates | `FirstStrategy`, `LastStrategy`, `StrongestStrategy`, `ClosestStrategy` | Same strategies + staggered retargeting in the system | `targeting` | SIM-06 |
-| `AttackBehavior` | What firing does, per tower type | Projectile, splash, beam, aura behaviors | Batch-specialized behaviors | (content) | SIM-07 |
-| `Renderer` | Draw a frame from a read-only view | `Canvas2DBaselineRenderer` | `Canvas2DOptimizedRenderer`, `WebGL2Renderer` | `renderer` | RND-01..04 |
-| `Rng` | Seeded randomness | `Mulberry32Rng` | — | `seed` | SIM-11 |
-| `Clock` | Monotonic time for the loop/metrics | `PerformanceClock` | — | — | SIM-01 |
-| `FrameScheduler` | rAF abstraction so the loop runs headless | `RafScheduler`, `ManualScheduler` (tests) | — | — | SIM-01 |
-| `Metrics` | Allocation-free timing/counters | `NullMetrics` | `RingBufferMetrics` (feeds PerfOverlay) | `perf` | PERF-01 |
+| Port                | Purpose                                   | Baseline adapter (Phases 1–4)                                           | Optimized adapter (Phase 6)                           | Flag          | Spec            |
+| ------------------- | ----------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------- | ------------- | --------------- |
+| `System`            | One step of the tick pipeline             | Naive systems                                                           | Layout-specialized systems                            | (via `store`) | SIM-04          |
+| `EntityStore`       | Lifecycle of one entity kind              | `ObjectStore` (object per entity)                                       | `SoaStore` (typed arrays, swap-remove, free list)     | `store`       | SIM-02, ADR-003 |
+| `SpatialIndex`      | Broad-phase "who is near (x, y)"          | `BruteForceIndex`                                                       | `UniformGridIndex` (counting sort)                    | `index`       | SIM-05, ADR-004 |
+| `TargetingStrategy` | Pick one target from candidates           | `FirstStrategy`, `LastStrategy`, `StrongestStrategy`, `ClosestStrategy` | Same strategies + staggered retargeting in the system | `targeting`   | SIM-06          |
+| `AttackBehavior`    | What firing does, per tower type          | Projectile, splash, beam, aura behaviors                                | Batch-specialized behaviors                           | (content)     | SIM-07          |
+| `Renderer`          | Draw a frame from a read-only view        | `Canvas2DBaselineRenderer`                                              | `Canvas2DOptimizedRenderer`, `WebGL2Renderer`         | `renderer`    | RND-01..04      |
+| `Rng`               | Seeded randomness                         | `Mulberry32Rng`                                                         | —                                                     | `seed`        | SIM-11          |
+| `Clock`             | Monotonic time for the loop/metrics       | `PerformanceClock`                                                      | —                                                     | —             | SIM-01          |
+| `FrameScheduler`    | rAF abstraction so the loop runs headless | `RafScheduler`, `ManualScheduler` (tests)                               | —                                                     | —             | SIM-01          |
+| `Metrics`           | Allocation-free timing/counters           | `NullMetrics`                                                           | `RingBufferMetrics` (feeds PerfOverlay)               | `perf`        | PERF-01         |
 
 ## Why stores and systems are swapped together
 

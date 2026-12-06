@@ -1,0 +1,9 @@
+{
+  "//": "Spec: dependency-rules.md. Compiles src/core with NO DOM lib, so any browser API use is a type error.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": []
+  },
+  "include": ["src/core"]
+}

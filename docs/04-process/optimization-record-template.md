@@ -22,13 +22,13 @@ What was implemented, in a few bullet points. Link the files.
 
 Protocol: PERF-03 (warm-up W s, measure M s, 3 runs, median reported). Scenario: <name, seed>.
 
-| Metric | Before (run 1 / 2 / 3 → median) | After (run 1 / 2 / 3 → median) | Delta |
-|---|---|---|---|
-| FPS median | | | |
-| p95 frame ms | | | |
-| % frames > 33 ms | | | |
-| Heap MB (end of window) | | | |
-| <system> ms/tick | | | |
+| Metric                  | Before (run 1 / 2 / 3 → median) | After (run 1 / 2 / 3 → median) | Delta |
+| ----------------------- | ------------------------------- | ------------------------------ | ----- |
+| FPS median              |                                 |                                |       |
+| p95 frame ms            |                                 |                                |       |
+| % frames > 33 ms        |                                 |                                |       |
+| Heap MB (end of window) |                                 |                                |       |
+| <system> ms/tick        |                                 |                                |       |
 
 Breaking point (ramp test), if relevant: before N → after M.
 

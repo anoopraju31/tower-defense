@@ -54,14 +54,14 @@ rAF ─► GameLoop.frame(now)
 
 ## Key decisions (ADRs)
 
-| ADR | Decision |
-|---|---|
-| ADR-001 | TypeScript strict + Vite, no game framework |
+| ADR     | Decision                                                                                |
+| ------- | --------------------------------------------------------------------------------------- |
+| ADR-001 | TypeScript strict + Vite, no game framework                                             |
 | ADR-002 | Single rAF loop, fixed 60 Hz timestep, accumulator, max-steps cap, render interpolation |
-| ADR-003 | Struct-of-arrays typed-array stores (target), object stores (baseline) |
-| ADR-004 | Uniform-grid spatial index (target), brute force (baseline) |
-| ADR-005 | Renderer staging: Canvas2D baseline → Canvas2D optimized → WebGL2 instancing |
-| ADR-006 | Player actions as Commands, core outputs as Events |
+| ADR-003 | Struct-of-arrays typed-array stores (target), object stores (baseline)                  |
+| ADR-004 | Uniform-grid spatial index (target), brute force (baseline)                             |
+| ADR-005 | Renderer staging: Canvas2D baseline → Canvas2D optimized → WebGL2 instancing            |
+| ADR-006 | Player actions as Commands, core outputs as Events                                      |
 
 ## Baseline-then-optimize
 

@@ -11,11 +11,11 @@ rendering optimization separately. The brief requires render cost independent of
 
 ## Options considered
 
-| Option | Pros | Cons |
-|---|---|---|
-| Go straight to WebGL2 | Highest ceiling | No visible "before"; can't attribute gains to individual techniques |
-| Canvas2D only | Simple, universal | CPU-bound fill/path costs cap out around a few thousand sprites |
-| **Staged: three renderers behind one `Renderer` port** | Each stage is a measurable before/after; Canvas2D remains a fallback | Three renderers to maintain |
+| Option                                                 | Pros                                                                 | Cons                                                                |
+| ------------------------------------------------------ | -------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Go straight to WebGL2                                  | Highest ceiling                                                      | No visible "before"; can't attribute gains to individual techniques |
+| Canvas2D only                                          | Simple, universal                                                    | CPU-bound fill/path costs cap out around a few thousand sprites     |
+| **Staged: three renderers behind one `Renderer` port** | Each stage is a measurable before/after; Canvas2D remains a fallback | Three renderers to maintain                                         |
 
 ## Decision
 

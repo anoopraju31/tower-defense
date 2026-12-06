@@ -11,14 +11,14 @@
 
 ## Naming
 
-| Thing | Style | Example |
-|---|---|---|
-| Files | kebab-case | `spatial-index.ts`, `uniform-grid.hot.ts` |
-| Hot-path files | `*.hot.ts` suffix | `enemy-movement.hot.ts` |
-| Types, interfaces, classes | PascalCase, no `I` prefix | `SpatialIndex`, `UniformGridIndex` |
-| Functions, variables | camelCase | `queryCircle` |
-| Constants | UPPER_SNAKE | `SIM_DT`, `MAX_STEPS_PER_FRAME` |
-| Spec references | `Spec: <ID> §<section>` | `// Spec: SIM-01 §Invariants 3` |
+| Thing                      | Style                     | Example                                   |
+| -------------------------- | ------------------------- | ----------------------------------------- |
+| Files                      | kebab-case                | `spatial-index.ts`, `uniform-grid.hot.ts` |
+| Hot-path files             | `*.hot.ts` suffix         | `enemy-movement.hot.ts`                   |
+| Types, interfaces, classes | PascalCase, no `I` prefix | `SpatialIndex`, `UniformGridIndex`        |
+| Functions, variables       | camelCase                 | `queryCircle`                             |
+| Constants                  | UPPER_SNAKE               | `SIM_DT`, `MAX_STEPS_PER_FRAME`           |
+| Spec references            | `Spec: <ID> §<section>`   | `// Spec: SIM-01 §Invariants 3`           |
 
 ## Structure
 

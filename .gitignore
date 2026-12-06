@@ -1,0 +1,11 @@
+node_modules
+dist
+coverage
+*.log
+.env
+.env.*
+bench/results/*
+!bench/results/*.summary.json
+.DS_Store
+.vscode/*
+!.vscode/extensions.json

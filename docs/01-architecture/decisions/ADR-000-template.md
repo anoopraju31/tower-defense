@@ -11,9 +11,9 @@ What problem forces a decision? Which constraints (brief, budgets, team, time) a
 ## Options considered
 
 | Option | Pros | Cons |
-|---|---|---|
-| A | | |
-| B | | |
+| ------ | ---- | ---- |
+| A      |      |      |
+| B      |      |      |
 
 ## Decision
 

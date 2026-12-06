@@ -27,8 +27,8 @@ Numbered statements that are always true. Each one should be testable.
 ## Edge cases
 
 | Case | Expected behavior |
-|---|---|
-| | |
+| ---- | ----------------- |
+|      |                   |
 
 ## Performance budget
 
@@ -38,8 +38,8 @@ allocation policy (baseline: allowed; Phase 6+: zero per tick). Write "n/a" if n
 ## Tests
 
 | Test | Kind (unit / headless scenario / contract / benchmark) | File |
-|---|---|---|
-| | | |
+| ---- | ------------------------------------------------------ | ---- |
+|      |                                                        |      |
 
 ## Open questions
 

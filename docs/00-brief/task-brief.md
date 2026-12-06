@@ -8,6 +8,7 @@
 Build a polished, playable browser-based tower defense game. The player defends a base from waves of enemies by placing and upgrading towers.
 
 Functional:
+
 - Playable start to finish with no external services.
 - At least 50 waves, at least 3 meaningfully different tower types, at least 4 meaningfully different enemy types.
 - Towers auto-target and attack. Enemies follow paths to the base.
@@ -15,6 +16,7 @@ Functional:
 - Pause, restart, game-speed controls. Difficulty increases progressively.
 
 Performance (stress scenario, simultaneously): 5,000 active enemies, 100 towers, 1,000 active projectiles.
+
 - At least 45 FPS for 95% of frames; fewer than 5% of frames over 33 ms; the game stays interactive.
 - Memory broadly stable across a complete 50-wave run.
 - Rendering cost must not scale with objects outside the visible area.

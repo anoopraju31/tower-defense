@@ -11,11 +11,11 @@ measure every cost. The build must produce a static site with no external servic
 
 ## Options considered
 
-| Option | Pros | Cons |
-|---|---|---|
-| Phaser / PixiJS | Fast start, batching built in | Hides the render and update costs we must show and optimize; the "naive then optimized" story collapses into framework settings |
-| Plain JS | No build | No types for typed-array layouts, IDs, and config schemas; refactors are riskier |
-| **TypeScript strict + Vite** | Types for contracts and data; instant dev server; static build; minimal runtime | We write the loop, renderer, and input ourselves |
+| Option                       | Pros                                                                            | Cons                                                                                                                            |
+| ---------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Phaser / PixiJS              | Fast start, batching built in                                                   | Hides the render and update costs we must show and optimize; the "naive then optimized" story collapses into framework settings |
+| Plain JS                     | No build                                                                        | No types for typed-array layouts, IDs, and config schemas; refactors are riskier                                                |
+| **TypeScript strict + Vite** | Types for contracts and data; instant dev server; static build; minimal runtime | We write the loop, renderer, and input ourselves                                                                                |
 
 ## Decision
 

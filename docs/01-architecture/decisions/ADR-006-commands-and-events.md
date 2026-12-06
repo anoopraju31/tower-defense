@@ -11,11 +11,11 @@ the HUD, audio, and effects need to react to what happens in the simulation.
 
 ## Options considered
 
-| Option | Pros | Cons |
-|---|---|---|
-| UI calls world methods | Short | UI and sim coupled; mutations mid-tick; no replay |
-| Observable world state (proxies) | Automatic UI updates | Hidden costs in hot paths; allocation |
-| **Commands in, Events out** | Single mutation path; replayable; UI fully decoupled; validation in one place | A little boilerplate per action |
+| Option                           | Pros                                                                          | Cons                                              |
+| -------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------- |
+| UI calls world methods           | Short                                                                         | UI and sim coupled; mutations mid-tick; no replay |
+| Observable world state (proxies) | Automatic UI updates                                                          | Hidden costs in hot paths; allocation             |
+| **Commands in, Events out**      | Single mutation path; replayable; UI fully decoupled; validation in one place | A little boilerplate per action                   |
 
 ## Decision
 

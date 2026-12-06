@@ -11,12 +11,12 @@ Targeting with brute force costs `towers × enemies` distance checks per tick: 1
 
 ## Options considered
 
-| Option | Pros | Cons |
-|---|---|---|
-| Brute force | Trivial, exact | O(T·E) |
-| Quadtree | Adapts to clustering | Allocation-heavy rebuilds or complex incremental updates; pointer-chasing |
+| Option                                               | Pros                                                                       | Cons                                                                                           |
+| ---------------------------------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Brute force                                          | Trivial, exact                                                             | O(T·E)                                                                                         |
+| Quadtree                                             | Adapts to clustering                                                       | Allocation-heavy rebuilds or complex incremental updates; pointer-chasing                      |
 | **Uniform grid, rebuilt each tick by counting sort** | O(E) rebuild with flat arrays, O(cells in radius) queries, zero allocation | Cell size must be tuned to typical query radius; clustered enemies on a path crowd a few cells |
-| Sweep and prune | Good for pairwise | Our queries are point-radius, not pairwise |
+| Sweep and prune                                      | Good for pairwise                                                          | Our queries are point-radius, not pairwise                                                     |
 
 ## Decision
 

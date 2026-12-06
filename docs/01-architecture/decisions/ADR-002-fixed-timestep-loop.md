@@ -11,11 +11,11 @@ animation loop per entity". Benchmarks must be reproducible.
 
 ## Options considered
 
-| Option | Pros | Cons |
-|---|---|---|
-| Variable `dt` per frame | Simple | Outcomes depend on frame rate (tunnelling, different cooldown rounding); non-deterministic |
-| `setInterval` sim + rAF render | Decoupled | Two loops; timer drift; throttled in background tabs |
-| **Fixed timestep + accumulator in one rAF** | Deterministic, refresh-rate independent, speed = more ticks | Needs interpolation for smooth rendering; needs a max-steps cap |
+| Option                                      | Pros                                                        | Cons                                                                                       |
+| ------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Variable `dt` per frame                     | Simple                                                      | Outcomes depend on frame rate (tunnelling, different cooldown rounding); non-deterministic |
+| `setInterval` sim + rAF render              | Decoupled                                                   | Two loops; timer drift; throttled in background tabs                                       |
+| **Fixed timestep + accumulator in one rAF** | Deterministic, refresh-rate independent, speed = more ticks | Needs interpolation for smooth rendering; needs a max-steps cap                            |
 
 ## Decision
 
