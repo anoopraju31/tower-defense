@@ -3,13 +3,17 @@ import { NullMetrics } from '../adapters/metrics/null-metrics';
 import { Mulberry32Rng } from '../adapters/rng/mulberry32';
 import { BruteForceIndex } from '../adapters/spatial/brute-force-index';
 import { Camera } from '../app/camera/camera';
+import { CommandBus } from '../app/commands/command-bus';
 import { EventBus } from '../app/events/event-bus';
 import { GameSession } from '../app/game-session';
+import { DomInputSource } from '../app/input/dom-input-source';
+import { InputController } from '../app/input/input-controller';
 import { RafScheduler } from '../app/loop/raf-scheduler';
+import { createUiState } from '../app/ui-state';
 import { observeCanvasSize } from '../app/view/canvas-size';
 import { createContentTables } from '../core/content/types';
 import { createGameMap } from '../core/map/game-map';
-import type { RenderOverlay, Renderer } from '../core/ports/renderer';
+import type { Renderer } from '../core/ports/renderer';
 import type { SpatialIndex } from '../core/ports/spatial-index';
 import { Simulation } from '../core/simulation';
 import { createBaselineSystems } from '../core/systems/baseline-systems';
@@ -104,13 +108,7 @@ export function bootstrap(options: BootstrapOptions): AppHandle {
   const renderer = resolve('renderer', flags.get('renderer'), 'canvas2d', RENDERERS, warn)(canvas);
   const camera = new Camera();
   camera.setWorldBounds(world.map.widthWorld, world.map.heightWorld);
-  const overlay: RenderOverlay = {
-    hoverTileX: -1,
-    hoverTileY: -1,
-    hoverValid: false,
-    previewRange: 0,
-    selectedTowerId: -1,
-  };
+  const ui = createUiState();
   let fitted = false;
   const stopObserving = observeCanvasSize(canvas, (width, height, dpr) => {
     camera.setViewport(width, height, dpr);
@@ -121,7 +119,14 @@ export function bootstrap(options: BootstrapOptions): AppHandle {
     }
   });
 
-  const readout = mountDevReadout(options.root, 'Phase 2 build · ?scenario=showcase for pre-built towers');
+  const commandBus = new CommandBus(sim);
+  const input = new DomInputSource(canvas, window);
+  const controller = new InputController(camera, commandBus, world, ui);
+  const towerKeys = world.content.towers.map((t, i) => `${i + 1} ${t.name}`).join(' · ');
+  const readout = mountDevReadout(
+    options.root,
+    `${towerKeys} · click: build/select · Shift+click: keep building · drag/WASD: pan · wheel/+/-: zoom · Esc/right-click: cancel`,
+  );
   const eventBus = new EventBus();
   const session = new GameSession({
     scheduler: new RafScheduler(),
@@ -130,7 +135,8 @@ export function bootstrap(options: BootstrapOptions): AppHandle {
     eventBus,
     renderer,
     camera,
-    overlay,
+    overlay: ui,
+    beforeRender: (info) => controller.update(input.drain(), info.frameMs),
     afterRender: () =>
       readout.update({
         money: world.economy.money,
@@ -141,7 +147,11 @@ export function bootstrap(options: BootstrapOptions): AppHandle {
         towers: world.towers.count,
         projectiles: world.projectiles.count,
         status: world.status,
-        mode: '',
+        mode: ui.buildType
+          ? `Building ${ui.buildType}${commandBus.lastResult.ok ? '' : ` (${commandBus.lastResult.reason})`}`
+          : ui.selectedTowerId >= 0
+            ? `Selected tower #${ui.selectedTowerId}`
+            : '',
       }),
   });
   session.start();
@@ -152,6 +162,7 @@ export function bootstrap(options: BootstrapOptions): AppHandle {
     dispose() {
       session.stop();
       stopObserving();
+      input.dispose();
       unsubscribeUrl();
       readout.dispose();
       renderer.dispose();

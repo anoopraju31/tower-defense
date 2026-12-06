@@ -24,11 +24,11 @@ Two layers:
 ```ts
 type InputEvent =
   | { kind: 'pointer-move'; x; y }
-  | { kind: 'pointer-down'; x; y; button }
-  | { kind: 'pointer-up'; x; y; button }
+  | { kind: 'pointer-down'; x; y; button; shift }
+  | { kind: 'pointer-up'; x; y; button; shift }
   | { kind: 'pointer-leave' }
   | { kind: 'wheel'; x; y; deltaY }
-  | { kind: 'key-down'; key; shift }
+  | { kind: 'key-down'; key; shift; repeat }
   | { kind: 'key-up'; key }
   | { kind: 'blur' };
 
@@ -74,6 +74,7 @@ Hover: each frame the pointer's tile is recomputed (the camera may have moved). 
 | Pointer leaves canvas                      | hover cleared                            |
 | Key repeat events                          | ignored for toggles (build mode)         |
 | Number key beyond catalog size             | ignored                                  |
+| Game won/lost                              | build mode is cleared                    |
 | Typing in a text field (later settings UI) | events from editable targets are ignored |
 
 ## Performance budget

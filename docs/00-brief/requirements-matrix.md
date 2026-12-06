@@ -8,26 +8,26 @@ Status values: `Planned` (spec not written yet), `Specified` (spec written), `Bu
 
 ## Functional
 
-| #   | Requirement                                    | Spec(s)         | Step(s)       | Test / evidence                                                                                   | Status                   |
-| --- | ---------------------------------------------- | --------------- | ------------- | ------------------------------------------------------------------------------------------------- | ------------------------ |
-| F1  | Playable start to finish, no external services | UI-03, APP-01   | 4.1, 4.5, 8.4 | Bot full-run test; no network calls in build (8.4 smoke)                                          | Planned                  |
-| F2  | >= 50 waves                                    | SIM-09, DATA-04 | 3.5           | Wave config validation test asserts `waves.length >= 50`                                          | Planned                  |
-| F3  | >= 3 meaningfully different tower types        | DATA-02, SIM-07 | 3.2           | Catalog test: distinct `AttackBehavior` per type                                                  | Planned                  |
-| F4  | >= 4 meaningfully different enemy types        | DATA-03, SIM-08 | 3.3           | Catalog test: distinct traits (speed/armor/split/boss)                                            | Planned                  |
-| F5  | Towers auto-target and attack                  | SIM-06, SIM-07  | 1.6, 1.7      | `tests/core/targeting.test.ts`; `tests/core/combat.test.ts` (tower kills walking enemies)         | Met (core)               |
-| F6  | Enemies follow paths to the base               | SIM-03          | 1.3, 1.4      | `tests/core/path.test.ts`, `game-map.test.ts`, `enemy-movement.test.ts`                           | Met (core)               |
-| F7  | Tower placement                                | APP-02, SIM-10  | 1.8, 2.3, 4.3 | `tests/core/commands.test.ts` PlaceTower suite                                                    | Met (core); UI 2.3/4.3   |
-| F8  | Upgrading                                      | APP-02, DATA-02 | 1.8, 3.2, 4.3 | `tests/core/commands.test.ts` upgrade tiers                                                       | Met (core); UI 4.3       |
-| F9  | Selling                                        | APP-02, SIM-10  | 1.8, 4.3      | `tests/core/commands.test.ts` sell refund                                                         | Met (core); UI 4.3       |
-| F10 | Player health                                  | SIM-10          | 1.4, 4.2      | `tests/core/enemy-movement.test.ts` leaks                                                         | Met (core); HUD 4.2      |
-| F11 | Currency                                       | SIM-10          | 1.7, 3.6      | `tests/core/combat.test.ts`; economy reconciliation in `tests/scenarios/phase1-scenarios.test.ts` | Met (core); balance 3.6  |
-| F12 | Scoring                                        | SIM-10          | 1.7, 3.6      | `tests/core/combat.test.ts` kill pays once                                                        | Met (core); HUD 4.2      |
-| F13 | Victory                                        | APP-01, UI-03   | 4.1, 4.5      | State machine test: wave 50 cleared -> Victory                                                    | Planned                  |
-| F14 | Game over                                      | APP-01, UI-03   | 4.1, 4.5      | `tests/scenarios/phase1-scenarios.test.ts` losing scenario                                        | Met (core); overlay 4.5  |
-| F15 | Pause                                          | SIM-01, APP-01  | 1.1, 4.4      | `tests/app/game-loop.test.ts` pause                                                               | Met (loop); controls 4.4 |
-| F16 | Restart                                        | APP-01          | 4.1, 4.4      | Restart test: world equals fresh world; heap check in soak                                        | Planned                  |
-| F17 | Game-speed controls                            | SIM-01          | 1.1, 4.4      | `tests/app/game-loop.test.ts` speed                                                               | Met (loop); controls 4.4 |
-| F18 | Difficulty increases progressively             | SIM-09, DATA-04 | 3.5, 3.6      | Wave-budget monotonicity test; bot run curve                                                      | Planned                  |
+| #   | Requirement                                    | Spec(s)         | Step(s)       | Test / evidence                                                                                                                       | Status                   |
+| --- | ---------------------------------------------- | --------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| F1  | Playable start to finish, no external services | UI-03, APP-01   | 4.1, 4.5, 8.4 | Bot full-run test; no network calls in build (8.4 smoke)                                                                              | Planned                  |
+| F2  | >= 50 waves                                    | SIM-09, DATA-04 | 3.5           | Wave config validation test asserts `waves.length >= 50`                                                                              | Planned                  |
+| F3  | >= 3 meaningfully different tower types        | DATA-02, SIM-07 | 3.2           | Catalog test: distinct `AttackBehavior` per type                                                                                      | Planned                  |
+| F4  | >= 4 meaningfully different enemy types        | DATA-03, SIM-08 | 3.3           | Catalog test: distinct traits (speed/armor/split/boss)                                                                                | Planned                  |
+| F5  | Towers auto-target and attack                  | SIM-06, SIM-07  | 1.6, 1.7      | `tests/core/targeting.test.ts`; `tests/core/combat.test.ts`; on screen: `tests/scenarios/showcase.test.ts` + Phase 2 gate screenshots | Met (core + rendered)    |
+| F6  | Enemies follow paths to the base               | SIM-03          | 1.3, 1.4      | `tests/core/path.test.ts`, `game-map.test.ts`, `enemy-movement.test.ts`                                                               | Met (core)               |
+| F7  | Tower placement                                | APP-02, SIM-10  | 1.8, 2.3, 4.3 | `tests/core/commands.test.ts` PlaceTower suite                                                                                        | Met (core); UI 2.3/4.3   |
+| F8  | Upgrading                                      | APP-02, DATA-02 | 1.8, 3.2, 4.3 | `tests/core/commands.test.ts` upgrade tiers                                                                                           | Met (core); UI 4.3       |
+| F9  | Selling                                        | APP-02, SIM-10  | 1.8, 4.3      | `tests/core/commands.test.ts` sell refund                                                                                             | Met (core); UI 4.3       |
+| F10 | Player health                                  | SIM-10          | 1.4, 4.2      | `tests/core/enemy-movement.test.ts` leaks                                                                                             | Met (core); HUD 4.2      |
+| F11 | Currency                                       | SIM-10          | 1.7, 3.6      | `tests/core/combat.test.ts`; economy reconciliation in `tests/scenarios/phase1-scenarios.test.ts`                                     | Met (core); balance 3.6  |
+| F12 | Scoring                                        | SIM-10          | 1.7, 3.6      | `tests/core/combat.test.ts` kill pays once                                                                                            | Met (core); HUD 4.2      |
+| F13 | Victory                                        | APP-01, UI-03   | 4.1, 4.5      | State machine test: wave 50 cleared -> Victory                                                                                        | Planned                  |
+| F14 | Game over                                      | APP-01, UI-03   | 4.1, 4.5      | `tests/scenarios/phase1-scenarios.test.ts` losing scenario                                                                            | Met (core); overlay 4.5  |
+| F15 | Pause                                          | SIM-01, APP-01  | 1.1, 4.4      | `tests/app/game-loop.test.ts` pause                                                                                                   | Met (loop); controls 4.4 |
+| F16 | Restart                                        | APP-01          | 4.1, 4.4      | Restart test: world equals fresh world; heap check in soak                                                                            | Planned                  |
+| F17 | Game-speed controls                            | SIM-01          | 1.1, 4.4      | `tests/app/game-loop.test.ts` speed                                                                                                   | Met (loop); controls 4.4 |
+| F18 | Difficulty increases progressively             | SIM-09, DATA-04 | 3.5, 3.6      | Wave-budget monotonicity test; bot run curve                                                                                          | Planned                  |
 
 ## Performance
 
@@ -44,14 +44,14 @@ Status values: `Planned` (spec not written yet), `Specified` (spec written), `Bu
 
 ## Quality
 
-| #   | Requirement           | Spec(s)       | Step(s)  | Test / evidence                                                    | Status  |
-| --- | --------------------- | ------------- | -------- | ------------------------------------------------------------------ | ------- |
-| Q1  | Responsive controls   | APP-03, UI-02 | 2.3, 4.4 | Manual checklist; input-latency probe                              | Planned |
-| Q2  | Clear visual feedback | UI-04, RND-07 | 7.1      | Manual checklist, video                                            | Planned |
-| Q3  | Smooth animation      | RND-06        | 2.1, 7.1 | Interpolation test; benchmark                                      | Planned |
-| Q4  | Readable state        | UI-01, UI-02  | 4.2, 4.3 | Manual checklist                                                   | Planned |
-| Q5  | Sensible balance      | DATA-04       | 3.6      | Bot run: win at wave 50 with strategy A, loss with weak strategy B | Planned |
-| Q6  | Polished presentation | UI-03, UI-04  | 7.3      | Manual checklist, fresh-player test                                | Planned |
+| #   | Requirement           | Spec(s)       | Step(s)  | Test / evidence                                                                                                       | Status                               |
+| --- | --------------------- | ------------- | -------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Q1  | Responsive controls   | APP-03, UI-02 | 2.3, 4.4 | `tests/app/input-controller.test.ts` (build/select/cancel/drag/zoom/key pan); manual checklist 8.x; latency probe 5.x | Partial (input 2.3); latency pending |
+| Q2  | Clear visual feedback | UI-04, RND-07 | 7.1      | Manual checklist, video                                                                                               | Planned                              |
+| Q3  | Smooth animation      | RND-06        | 2.1, 7.1 | `tests/render/canvas2d-baseline.test.ts` interpolation; benchmark pending                                             | Partial (interpolation 2.1)          |
+| Q4  | Readable state        | UI-01, UI-02  | 4.2, 4.3 | Manual checklist                                                                                                      | Planned                              |
+| Q5  | Sensible balance      | DATA-04       | 3.6      | Bot run: win at wave 50 with strategy A, loss with weak strategy B                                                    | Planned                              |
+| Q6  | Polished presentation | UI-03, UI-04  | 7.3      | Manual checklist, fresh-player test                                                                                   | Planned                              |
 
 ## Deliverables
 

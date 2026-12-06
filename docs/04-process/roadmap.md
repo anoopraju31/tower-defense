@@ -17,7 +17,7 @@ Specs written: brief, matrix, glossary, architecture, ADR-000..006, standards, t
 
 **Gate:** builds, deploys an empty page, Phase 0 docs exist, interfaces reviewed.
 
-## Phase 1 — Simulation core (naive, headless) 🔄 (steps done; awaiting gate review)
+## Phase 1 — Simulation core (naive, headless) ✅ (gate accepted 2026-12-06)
 
 Specs written: SIM-01..07, SIM-11, APP-02 (and SIM-10 core parts).
 
@@ -34,7 +34,7 @@ Specs written: SIM-01..07, SIM-11, APP-02 (and SIM-10 core parts).
 
 **Gate:** deterministic headless scripted scenarios pass from a seed, no rendering.
 
-## Phase 2 — Naive rendering and input ⏳
+## Phase 2 — Naive rendering and input 🔄 (steps done; awaiting gate review)
 
 Specs written: RND-01, RND-02, RND-05, RND-06, APP-03.
 
