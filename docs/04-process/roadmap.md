@@ -5,7 +5,7 @@ Specs are written just before the phase that implements them (see "Specs written
 
 Status: ✅ done · 🔄 in progress · ⏳ not started
 
-## Phase 0 — Foundation 🔄 (steps done; awaiting gate review)
+## Phase 0 — Foundation ✅
 
 Specs written: brief, matrix, glossary, architecture, ADR-000..006, standards, templates, AGENTS.md.
 
@@ -17,7 +17,7 @@ Specs written: brief, matrix, glossary, architecture, ADR-000..006, standards, t
 
 **Gate:** builds, deploys an empty page, Phase 0 docs exist, interfaces reviewed.
 
-## Phase 1 — Simulation core (naive, headless) ⏳
+## Phase 1 — Simulation core (naive, headless) 🔄 (steps done; awaiting gate review)
 
 Specs written: SIM-01..07, SIM-11, APP-02 (and SIM-10 core parts).
 

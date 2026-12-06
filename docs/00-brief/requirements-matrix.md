@@ -8,39 +8,39 @@ Status values: `Planned` (spec not written yet), `Specified` (spec written), `Bu
 
 ## Functional
 
-| #   | Requirement                                    | Spec(s)         | Step(s)       | Test / evidence                                            | Status  |
-| --- | ---------------------------------------------- | --------------- | ------------- | ---------------------------------------------------------- | ------- |
-| F1  | Playable start to finish, no external services | UI-03, APP-01   | 4.1, 4.5, 8.4 | Bot full-run test; no network calls in build (8.4 smoke)   | Planned |
-| F2  | >= 50 waves                                    | SIM-09, DATA-04 | 3.5           | Wave config validation test asserts `waves.length >= 50`   | Planned |
-| F3  | >= 3 meaningfully different tower types        | DATA-02, SIM-07 | 3.2           | Catalog test: distinct `AttackBehavior` per type           | Planned |
-| F4  | >= 4 meaningfully different enemy types        | DATA-03, SIM-08 | 3.3           | Catalog test: distinct traits (speed/armor/split/boss)     | Planned |
-| F5  | Towers auto-target and attack                  | SIM-06, SIM-07  | 1.6, 1.7      | Headless scenario: tower kills enemy in range              | Planned |
-| F6  | Enemies follow paths to the base               | SIM-03          | 1.3, 1.4      | Path position tests; leak test                             | Planned |
-| F7  | Tower placement                                | APP-02, SIM-10  | 1.8, 2.3, 4.3 | Command tests (valid/invalid tile, funds)                  | Planned |
-| F8  | Upgrading                                      | APP-02, DATA-02 | 1.8, 3.2, 4.3 | Command tests                                              | Planned |
-| F9  | Selling                                        | APP-02, SIM-10  | 1.8, 4.3      | Command tests (refund rule)                                | Planned |
-| F10 | Player health                                  | SIM-10          | 1.4, 4.2      | Leak damage test                                           | Planned |
-| F11 | Currency                                       | SIM-10          | 1.7, 3.6      | Reward/spend tests                                         | Planned |
-| F12 | Scoring                                        | SIM-10          | 1.7, 3.6      | Score tests                                                | Planned |
-| F13 | Victory                                        | APP-01, UI-03   | 4.1, 4.5      | State machine test: wave 50 cleared -> Victory             | Planned |
-| F14 | Game over                                      | APP-01, UI-03   | 4.1, 4.5      | State machine test: health 0 -> GameOver                   | Planned |
-| F15 | Pause                                          | SIM-01, APP-01  | 1.1, 4.4      | Loop test: paused => 0 ticks                               | Planned |
-| F16 | Restart                                        | APP-01          | 4.1, 4.4      | Restart test: world equals fresh world; heap check in soak | Planned |
-| F17 | Game-speed controls                            | SIM-01          | 1.1, 4.4      | Loop test: 2x => 2x ticks per real second                  | Planned |
-| F18 | Difficulty increases progressively             | SIM-09, DATA-04 | 3.5, 3.6      | Wave-budget monotonicity test; bot run curve               | Planned |
+| #   | Requirement                                    | Spec(s)         | Step(s)       | Test / evidence                                                                                   | Status                   |
+| --- | ---------------------------------------------- | --------------- | ------------- | ------------------------------------------------------------------------------------------------- | ------------------------ |
+| F1  | Playable start to finish, no external services | UI-03, APP-01   | 4.1, 4.5, 8.4 | Bot full-run test; no network calls in build (8.4 smoke)                                          | Planned                  |
+| F2  | >= 50 waves                                    | SIM-09, DATA-04 | 3.5           | Wave config validation test asserts `waves.length >= 50`                                          | Planned                  |
+| F3  | >= 3 meaningfully different tower types        | DATA-02, SIM-07 | 3.2           | Catalog test: distinct `AttackBehavior` per type                                                  | Planned                  |
+| F4  | >= 4 meaningfully different enemy types        | DATA-03, SIM-08 | 3.3           | Catalog test: distinct traits (speed/armor/split/boss)                                            | Planned                  |
+| F5  | Towers auto-target and attack                  | SIM-06, SIM-07  | 1.6, 1.7      | `tests/core/targeting.test.ts`; `tests/core/combat.test.ts` (tower kills walking enemies)         | Met (core)               |
+| F6  | Enemies follow paths to the base               | SIM-03          | 1.3, 1.4      | `tests/core/path.test.ts`, `game-map.test.ts`, `enemy-movement.test.ts`                           | Met (core)               |
+| F7  | Tower placement                                | APP-02, SIM-10  | 1.8, 2.3, 4.3 | `tests/core/commands.test.ts` PlaceTower suite                                                    | Met (core); UI 2.3/4.3   |
+| F8  | Upgrading                                      | APP-02, DATA-02 | 1.8, 3.2, 4.3 | `tests/core/commands.test.ts` upgrade tiers                                                       | Met (core); UI 4.3       |
+| F9  | Selling                                        | APP-02, SIM-10  | 1.8, 4.3      | `tests/core/commands.test.ts` sell refund                                                         | Met (core); UI 4.3       |
+| F10 | Player health                                  | SIM-10          | 1.4, 4.2      | `tests/core/enemy-movement.test.ts` leaks                                                         | Met (core); HUD 4.2      |
+| F11 | Currency                                       | SIM-10          | 1.7, 3.6      | `tests/core/combat.test.ts`; economy reconciliation in `tests/scenarios/phase1-scenarios.test.ts` | Met (core); balance 3.6  |
+| F12 | Scoring                                        | SIM-10          | 1.7, 3.6      | `tests/core/combat.test.ts` kill pays once                                                        | Met (core); HUD 4.2      |
+| F13 | Victory                                        | APP-01, UI-03   | 4.1, 4.5      | State machine test: wave 50 cleared -> Victory                                                    | Planned                  |
+| F14 | Game over                                      | APP-01, UI-03   | 4.1, 4.5      | `tests/scenarios/phase1-scenarios.test.ts` losing scenario                                        | Met (core); overlay 4.5  |
+| F15 | Pause                                          | SIM-01, APP-01  | 1.1, 4.4      | `tests/app/game-loop.test.ts` pause                                                               | Met (loop); controls 4.4 |
+| F16 | Restart                                        | APP-01          | 4.1, 4.4      | Restart test: world equals fresh world; heap check in soak                                        | Planned                  |
+| F17 | Game-speed controls                            | SIM-01          | 1.1, 4.4      | `tests/app/game-loop.test.ts` speed                                                               | Met (loop); controls 4.4 |
+| F18 | Difficulty increases progressively             | SIM-09, DATA-04 | 3.5, 3.6      | Wave-budget monotonicity test; bot run curve                                                      | Planned                  |
 
 ## Performance
 
-| #   | Requirement                                                           | Spec(s)                | Step(s)  | Test / evidence                                                                           | Status  |
-| --- | --------------------------------------------------------------------- | ---------------------- | -------- | ----------------------------------------------------------------------------------------- | ------- |
-| P1  | Stress: 5,000 enemies + 100 towers + 1,000 projectiles simultaneously | PERF-02                | 5.2      | Scenario test asserts counts held during window                                           | Planned |
-| P2  | >= 45 FPS for 95% of frames                                           | PERF-01, PERF-03       | 5.4, 6.x | Benchmark runner p95 <= 22.2 ms, NUMBERS.md                                               | Planned |
-| P3  | < 5% of frames over 33 ms                                             | PERF-01, PERF-03       | 5.4, 6.x | Benchmark runner, NUMBERS.md                                                              | Planned |
-| P4  | Game stays interactive under stress                                   | PERF-01, APP-03        | 5.2, 6.x | Input-latency probe in benchmark (command -> event within N frames)                       | Planned |
-| P5  | Memory broadly stable over a 50-wave run                              | PERF-06                | 8.1      | Soak report: heap slope and max                                                           | Planned |
-| P6  | Render cost independent of off-screen objects                         | RND-05, RND-03, RND-04 | 6.5, 6.6 | Benchmark: same on-screen count with 0 vs 5,000 off-screen enemies                        | Planned |
-| P7  | Consistent behavior across refresh rates                              | SIM-01, SIM-11, RND-06 | 1.1, 8.2 | Determinism test: same seed + inputs at 60/120/144 Hz -> same world hash                  | Planned |
-| P8  | No per-entity timer or animation loop                                 | SIM-01, hot-path-rules | 1.1      | Lint rule bans `setTimeout`/`setInterval`/`requestAnimationFrame` outside the loop module | Planned |
+| #   | Requirement                                                           | Spec(s)                | Step(s)  | Test / evidence                                                                   | Status                    |
+| --- | --------------------------------------------------------------------- | ---------------------- | -------- | --------------------------------------------------------------------------------- | ------------------------- |
+| P1  | Stress: 5,000 enemies + 100 towers + 1,000 projectiles simultaneously | PERF-02                | 5.2      | Scenario test asserts counts held during window                                   | Planned                   |
+| P2  | >= 45 FPS for 95% of frames                                           | PERF-01, PERF-03       | 5.4, 6.x | Benchmark runner p95 <= 22.2 ms, NUMBERS.md                                       | Planned                   |
+| P3  | < 5% of frames over 33 ms                                             | PERF-01, PERF-03       | 5.4, 6.x | Benchmark runner, NUMBERS.md                                                      | Planned                   |
+| P4  | Game stays interactive under stress                                   | PERF-01, APP-03        | 5.2, 6.x | Input-latency probe in benchmark (command -> event within N frames)               | Planned                   |
+| P5  | Memory broadly stable over a 50-wave run                              | PERF-06                | 8.1      | Soak report: heap slope and max                                                   | Planned                   |
+| P6  | Render cost independent of off-screen objects                         | RND-05, RND-03, RND-04 | 6.5, 6.6 | Benchmark: same on-screen count with 0 vs 5,000 off-screen enemies                | Planned                   |
+| P7  | Consistent behavior across refresh rates                              | SIM-01, SIM-11, RND-06 | 1.1, 8.2 | `tests/scenarios/determinism.test.ts` 30/60/120/144 Hz → same hash                | Met headless; browser 8.2 |
+| P8  | No per-entity timer or animation loop                                 | SIM-01, hot-path-rules | 1.1      | Timer lint rules + `tests/architecture/lint-rules.test.ts`; single `RafScheduler` | Met                       |
 
 ## Quality
 
