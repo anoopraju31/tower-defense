@@ -164,6 +164,13 @@ export default defineConfig(
     files: ['src/**/*.hot.ts'],
     rules: { 'no-restricted-syntax': ['error', ...HOT_PATH_SYNTAX] },
   },
+  // Node scripts (dev tooling, benchmark runner): Node globals.
+  {
+    files: ['scripts/**/*.mjs', 'bench/**/*.mjs'],
+    languageOptions: {
+      globals: { process: 'readonly', console: 'readonly', URL: 'readonly' },
+    },
+  },
   // Config files and tests may use default exports where tools require them.
   {
     files: ['*.config.ts', '*.config.js', 'eslint.config.js'],
