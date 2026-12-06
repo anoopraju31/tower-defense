@@ -19,15 +19,15 @@ export type GameStatus = 'playing' | 'won' | 'lost';
 export interface WorldConfig {
   readonly startingMoney: number;
   readonly startingHealth: number;
-  /** Fraction of invested money returned on sell (SIM-10). */
-  readonly sellRefundRatio: number;
+  /** Percent of invested money returned on sell (SIM-10). Integer, so refunds are exact integer math. */
+  readonly sellRefundPercent: number;
   readonly capacity: { readonly enemies: number; readonly towers: number; readonly projectiles: number };
 }
 
 export const DEFAULT_WORLD_CONFIG: WorldConfig = {
   startingMoney: 200,
   startingHealth: 20,
-  sellRefundRatio: 0.7,
+  sellRefundPercent: 70,
   capacity: { enemies: 20_000, towers: 1_000, projectiles: 10_000 },
 };
 

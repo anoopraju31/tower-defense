@@ -42,6 +42,7 @@ export type CommandRejection =
   | 'tile-not-buildable'
   | 'tile-occupied'
   | 'insufficient-funds'
+  | 'tower-limit'
   | 'unknown-tower'
   | 'max-tier'
   | 'no-more-waves'

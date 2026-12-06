@@ -13,16 +13,16 @@ Define money, health, and score: where they start, what changes them, and the se
 ## Contract
 
 `world.economy = { money, health, score }`, initial values from `WorldConfig`:
-`startingMoney`, `startingHealth`, `sellRefundRatio` (default 0.7).
+`startingMoney`, `startingHealth`, `sellRefundPercent` (integer, default 70).
 
-| Change                        | Rule                                                 | Where  |
-| ----------------------------- | ---------------------------------------------------- | ------ |
-| Place tower                   | `money −= tiers[0].cost`; `invested = cost`          | APP-02 |
-| Upgrade tower                 | `money −= tiers[tier].cost`; `invested += cost`      | APP-02 |
-| Sell tower                    | `money += floor(invested × sellRefundRatio)`         | APP-02 |
-| Kill                          | `money += reward`; `score += score` (per enemy type) | SIM-07 |
-| Leak                          | `health −= leakDamage` (min 0)                       | SIM-07 |
-| Wave clear / early call bonus | defined in 3.5                                       | SIM-09 |
+| Change                        | Rule                                                                | Where  |
+| ----------------------------- | ------------------------------------------------------------------- | ------ |
+| Place tower                   | `money −= tiers[0].cost`; `invested = cost`                         | APP-02 |
+| Upgrade tower                 | `money −= tiers[tier].cost`; `invested += cost`                     | APP-02 |
+| Sell tower                    | `money += floor(invested × sellRefundPercent / 100)` (integer math) | APP-02 |
+| Kill                          | `money += reward`; `score += score` (per enemy type)                | SIM-07 |
+| Leak                          | `health −= leakDamage` (min 0)                                      | SIM-07 |
+| Wave clear / early call bonus | defined in 3.5                                                      | SIM-09 |
 
 ## Invariants
 
@@ -30,6 +30,9 @@ Define money, health, and score: where they start, what changes them, and the se
 2. `0 ≤ health ≤ startingHealth`.
 3. `score` never decreases.
 4. All values are integers (content values are validated as integers in 3.1).
+
+> **Change (step 1.8):** the ratio was a float `sellRefundRatio = 0.7`; `90 × 0.7 = 62.999…` floored to 62.
+> It is now an integer percentage so refunds are exact. Logged in `change-log.md`.
 
 ## Edge cases
 
