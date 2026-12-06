@@ -185,6 +185,12 @@ export class Canvas2DBaselineRenderer implements Renderer {
       ctx.fillStyle = colorAt(PALETTE.enemies, e.type);
       ctx.fill();
       this.stats.drawCalls++;
+      if (e.slowTicks > 0 || e.burnTicks > 0) {
+        // Status pips (SIM-08): blue = slowed, orange = burning.
+        ctx.fillStyle = e.burnTicks > 0 ? PALETTE.shell : PALETTE.pulse;
+        ctx.fillRect(x - 2, y - 2, 4, 4);
+        this.stats.drawCalls++;
+      }
       if (e.armor > 0) {
         // Armored enemies get a steel rim.
         ctx.lineWidth = 2;

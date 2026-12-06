@@ -2,7 +2,9 @@
 import { AreaQuery } from '../combat/area-query';
 import { PROJECTILE_RADIUS } from '../constants';
 import type { System } from '../ports/system';
+import type { TowerTier } from '../content/types';
 import { damageEnemy } from '../world/damage';
+import { applyTierEffects } from '../world/effects';
 import type { ProjectileRecord } from '../world/records';
 import type { World } from '../world/world';
 import { SystemIds } from './system-ids';
@@ -64,15 +66,18 @@ export class ProjectileSystem implements System {
       p.alive = false;
       const tier = world.content.towers[p.towerType]!.tiers[p.tier - 1]!;
       const direct = hit ? target! : undefined;
-      if (direct) damageEnemy(world, direct, p.damage);
-      if (tier.splashRadius > 0) this.explode(world, p, tier.splashRadius, direct ? direct.id : -1);
+      if (direct) {
+        damageEnemy(world, direct, p.damage);
+        applyTierEffects(direct, tier);
+      }
+      if (tier.splashRadius > 0) this.explode(world, p, tier, direct ? direct.id : -1);
       // A single-target projectile reaching a dead target's last point just expires.
     }
   }
 
   /** Splash: every other alive enemy within `radius` of the impact point takes the full damage once. */
-  private explode(world: World, p: ProjectileRecord, radius: number, directId: number): void {
-    const n = this.area.query(world, p.x, p.y, radius);
+  private explode(world: World, p: ProjectileRecord, tier: TowerTier, directId: number): void {
+    const n = this.area.query(world, p.x, p.y, tier.splashRadius);
     const ids = this.area.ids;
     const enemies = world.enemies;
     for (let j = 0; j < n; j++) {
@@ -80,6 +85,7 @@ export class ProjectileSystem implements System {
       const e = enemies.get(ids[j]!);
       if (!e || !e.alive) continue;
       damageEnemy(world, e, p.damage);
+      applyTierEffects(e, tier);
     }
   }
 }

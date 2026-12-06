@@ -29,6 +29,13 @@ export interface EnemyRecord {
   slowResist: number;
   /** Wave number that spawned this enemy (0: not from a wave). */
   wave: number;
+  /** Status effects (SIM-08). `slow` is the fraction of speed removed, in [0, 1). */
+  slow: number;
+  slowTicks: number;
+  burnStacks: number;
+  /** Burn damage per second per stack. */
+  burnDps: number;
+  burnTicks: number;
   alive: boolean;
 }
 
@@ -96,6 +103,11 @@ export function makeEnemyRecord(id: EntityId): EnemyRecord {
     armor: 0,
     slowResist: 0,
     wave: 0,
+    slow: 0,
+    slowTicks: 0,
+    burnStacks: 0,
+    burnDps: 0,
+    burnTicks: 0,
     alive: true,
   };
 }

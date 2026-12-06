@@ -45,6 +45,11 @@ export function spawnEnemyAt(
   enemy.armor = def.armor;
   enemy.slowResist = def.slowResist;
   enemy.wave = wave;
+  enemy.slow = 0;
+  enemy.slowTicks = 0;
+  enemy.burnStacks = 0;
+  enemy.burnDps = 0;
+  enemy.burnTicks = 0;
   enemy.alive = true;
   return enemy;
 }

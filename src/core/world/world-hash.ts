@@ -46,6 +46,11 @@ export function hashWorld(world: World): number {
     h.f64(e.y);
     h.f64(e.hp);
     h.u32(e.wave);
+    h.f64(e.slow);
+    h.u32(e.slowTicks);
+    h.u32(e.burnStacks);
+    h.f64(e.burnDps);
+    h.u32(e.burnTicks);
     h.u32(e.alive ? 1 : 0);
   }
   h.u32(world.towers.count);

@@ -18,7 +18,7 @@ export class EnemyMovementSystem implements System {
       if (!e.alive) continue;
       e.prevX = e.x;
       e.prevY = e.y;
-      e.progress += e.speed * dt;
+      e.progress += e.speed * (1 - e.slow) * dt; // SIM-08: slow removes a fraction of speed
       const path = paths[e.path]!;
       if (e.progress >= path.length) {
         // Leak (SIM-07): damage the base, no reward.

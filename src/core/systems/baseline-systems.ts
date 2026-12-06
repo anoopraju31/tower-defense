@@ -4,6 +4,7 @@ import { CleanupSystem } from './cleanup';
 import { EnemyMovementSystem } from './enemy-movement';
 import { ProjectileSystem } from './projectile-system';
 import { SpatialIndexRebuildSystem } from './spatial-index-rebuild';
+import { StatusEffectsSystem } from './status-effects';
 import { TowerFiringSystem } from './tower-firing';
 import { TowerTargetingSystem } from './tower-targeting';
 import { WaveSpawnerSystem } from './wave-spawner';
@@ -16,6 +17,7 @@ export function createBaselineSystems(): System[] {
     new TowerTargetingSystem(),
     new TowerFiringSystem(),
     new ProjectileSystem(),
+    new StatusEffectsSystem(),
     new CleanupSystem(),
   ];
 }
