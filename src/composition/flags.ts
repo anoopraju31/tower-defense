@@ -2,17 +2,24 @@
 // Spec: docs/01-architecture/composition-root.md; full flag catalog spec PERF-04 (written before Phase 5).
 // Not a hot path: runs on boot and when the debug panel changes a flag.
 
+/**
+ * `optimization` flags select between a baseline and optimized implementations (presets apply to them; baseline and
+ * optimized are required). `setting` flags are plain choices such as the scenario to load.
+ */
+export type FlagCategory = 'optimization' | 'setting';
+
 export interface EnumFlagDefinition<O extends string = string> {
   readonly kind: 'enum';
+  readonly category: FlagCategory;
   readonly description: string;
   readonly options: readonly O[];
   readonly default: O;
-  /** The naive implementation. Must always stay selectable (AGENTS.md hard constraints). */
-  readonly baseline: O;
-  /** The fully optimized implementation, selected by `?preset=optimized`. */
-  readonly optimized: O;
+  /** Optimization flags: the naive implementation. Must always stay selectable (AGENTS.md hard constraints). */
+  readonly baseline?: O;
+  /** Optimization flags: the fully optimized implementation, selected by `?preset=optimized`. */
+  readonly optimized?: O;
   /** Roadmap step that delivers each option (shown in the debug panel). */
-  readonly steps: { readonly [K in O]: string };
+  readonly steps?: { readonly [K in O]: string };
   /** True if the flag can change at runtime without reload (required for the demo video). */
   readonly live: boolean;
 }
@@ -41,7 +48,7 @@ export type FlagValueOf<D extends FlagDefinition> =
 
 export type FlagValuesOf<M extends FlagDefinitionMap> = { -readonly [K in keyof M]: FlagValueOf<M[K]> };
 
-/** Reserved URL parameter: `?preset=baseline` or `?preset=optimized` sets every enum flag before explicit params. */
+/** Reserved URL parameter: `?preset=baseline|optimized` sets every optimization flag before explicit params. */
 export const PRESET_PARAM = 'preset';
 export type Preset = 'baseline' | 'optimized';
 
@@ -68,12 +75,19 @@ export function validateDefinitions(defs: FlagDefinitionMap): string[] {
     if (!/^[a-z][a-z0-9-]*$/.test(key)) problems.push(`"${key}" must be lowercase kebab-case`);
     if (def.kind === 'enum') {
       if (new Set(def.options).size !== def.options.length) problems.push(`${key}: duplicate options`);
-      for (const field of ['default', 'baseline', 'optimized'] as const) {
-        if (!def.options.includes(def[field]))
-          problems.push(`${key}: ${field} "${def[field]}" is not an option`);
+      const optimization = def.category === 'optimization';
+      const fields = optimization ? (['default', 'baseline', 'optimized'] as const) : (['default'] as const);
+      for (const field of fields) {
+        const value = def[field];
+        if (value === undefined || !def.options.includes(value)) {
+          problems.push(`${key}: ${field} "${String(value)}" is not an option`);
+        }
       }
-      for (const option of def.options) {
-        if (!def.steps[option]) problems.push(`${key}: option "${option}" has no step`);
+      if (optimization) {
+        if (def.baseline === def.optimized) problems.push(`${key}: baseline and optimized must differ`);
+        for (const option of def.options) {
+          if (!def.steps?.[option]) problems.push(`${key}: option "${option}" has no step`);
+        }
       }
     } else if (def.kind === 'integer') {
       if (!Number.isInteger(def.default) || def.default < def.min || def.default > def.max) {
@@ -122,7 +136,10 @@ export function parseFlagsFromSearch<M extends FlagDefinitionMap>(search: string
   const preset = params.get(PRESET_PARAM);
   if (preset !== null) {
     if (preset === 'baseline' || preset === 'optimized') {
-      for (const [key, def] of Object.entries(defs)) if (def.kind === 'enum') values[key] = def[preset];
+      for (const [key, def] of Object.entries(defs)) {
+        const value = def.kind === 'enum' && def.category === 'optimization' ? def[preset] : undefined;
+        if (value !== undefined) values[key] = value;
+      }
     } else {
       warnings.push(`Unknown preset "${preset}" (expected baseline or optimized); ignored.`);
     }

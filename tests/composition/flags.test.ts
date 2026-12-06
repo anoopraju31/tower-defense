@@ -14,6 +14,7 @@ import {
 
 const TEST_DEFS = {
   index: enumFlag({
+    category: 'optimization',
     description: 'test',
     options: ['brute', 'grid'],
     default: 'brute',
@@ -31,9 +32,9 @@ describe('flag catalog (FLAG_DEFINITIONS)', () => {
     expect(validateDefinitions(FLAG_DEFINITIONS)).toEqual([]);
   });
 
-  it('every enum flag keeps a baseline distinct from its optimized value (baseline is never deleted)', () => {
+  it('every optimization flag keeps a baseline distinct from its optimized value (baseline is never deleted)', () => {
     for (const def of Object.values(FLAG_DEFINITIONS)) {
-      if (def.kind !== 'enum') continue;
+      if (def.kind !== 'enum' || def.category !== 'optimization') continue;
       expect(def.options).toContain(def.baseline);
       expect(def.baseline).not.toBe(def.optimized);
     }
@@ -41,7 +42,7 @@ describe('flag catalog (FLAG_DEFINITIONS)', () => {
 
   it('defaults to the baseline build', () => {
     for (const def of Object.values(FLAG_DEFINITIONS)) {
-      if (def.kind === 'enum') expect(def.default).toBe(def.baseline);
+      if (def.kind === 'enum' && def.category === 'optimization') expect(def.default).toBe(def.baseline);
     }
   });
 });
@@ -52,6 +53,7 @@ describe('validateDefinitions', () => {
       preset: booleanFlag({ description: '', default: false, live: true }),
       Bad_Key: integerFlag({ description: '', default: 5, min: 0, max: 3, live: true }),
       mode: enumFlag({
+        category: 'optimization',
         description: '',
         options: ['a', 'b'],
         default: 'a',
@@ -113,6 +115,42 @@ describe('parseFlagsFromSearch', () => {
     expect(parseFlagsFromSearch('preset=optimized&index=brute', TEST_DEFS).values.index).toBe('brute');
     expect(parseFlagsFromSearch('index=grid&preset=baseline', TEST_DEFS).values.index).toBe('grid');
     expect(parseFlagsFromSearch('preset=fast', TEST_DEFS).warnings).toHaveLength(1);
+  });
+
+  it('presets do not touch setting flags', () => {
+    expect(parseFlagsFromSearch('preset=optimized&scenario=showcase', FLAG_DEFINITIONS).values.scenario).toBe(
+      'showcase',
+    );
+    expect(parseFlagsFromSearch('preset=optimized', FLAG_DEFINITIONS).values.scenario).toBe('sandbox');
+  });
+
+  it('a setting flag needs no baseline, optimized, or steps', () => {
+    const defs = {
+      level: enumFlag({
+        category: 'setting',
+        description: '',
+        options: ['a', 'b'],
+        default: 'b',
+        live: false,
+      }),
+    };
+    expect(validateDefinitions(defs)).toEqual([]);
+  });
+
+  it('an optimization flag with equal baseline and optimized is invalid', () => {
+    const defs = {
+      x: enumFlag({
+        category: 'optimization',
+        description: '',
+        options: ['a', 'b'],
+        default: 'a',
+        baseline: 'a',
+        optimized: 'a',
+        steps: { a: '1', b: '2' },
+        live: true,
+      }),
+    };
+    expect(validateDefinitions(defs)).toContain('x: baseline and optimized must differ');
   });
 
   it('preset=optimized selects every optimized value in the real catalog', () => {

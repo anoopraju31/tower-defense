@@ -24,46 +24,36 @@ body {
 }
 
 #app {
+  position: relative;
   height: 100%;
-  display: grid;
-  place-items: center;
+  overflow: hidden;
 }
 
-.shell {
-  max-width: 760px;
-  padding: 24px;
-}
-
-.shell h1 {
-  margin: 0 0 4px;
-  color: var(--accent);
-  letter-spacing: 0.02em;
-}
-
-.shell-subtitle {
-  margin: 0 0 24px;
-  color: var(--muted);
-}
-
-.shell-flags {
+.game-canvas {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
 }
 
-.shell-flags th,
-.shell-flags td {
+.dev-readout {
+  position: absolute;
+  top: 8px;
+  left: 8px;
   padding: 6px 10px;
-  text-align: left;
-  border-bottom: 1px solid #2a2f36;
+  border-radius: 6px;
+  background: rgba(15, 20, 25, 0.8);
+  font:
+    13px/1.5 ui-monospace,
+    'Cascadia Mono',
+    Consolas,
+    monospace;
+  pointer-events: none;
 }
 
-.shell-flags th {
+.dev-readout-help {
   color: var(--muted);
-  font-weight: 600;
-}
-
-.shell-warnings {
-  margin-top: 16px;
-  color: #f07178;
 }

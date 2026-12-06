@@ -20,7 +20,7 @@
 | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | 1. Resolve flags (defaults <- `preset` <- URL params), validate definitions, warn on bad input | Done in 0.3 (`flags.ts`, `flag-definitions.ts`)                        |
 | Runtime flag store with subscriptions; URL kept in sync via `history.replaceState`             | Done in 0.3                                                            |
-| 2. Adapter registry with fallback to baseline for unimplemented values                         | Arrives with the first adapters (Phase 1)                              |
+| 2. Adapter registry with fallback to baseline for unimplemented values                         | Done in 2.1 (`resolve()` in `root.ts`; `index`, `renderer`)            |
 | 4. Hot swap on flag change, 5. dispose replaced adapters                                       | Arrives with the first swappable adapter (1.5 `index`, 2.1 `renderer`) |
 
 ## Rules
