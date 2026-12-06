@@ -36,8 +36,12 @@ export class EnemyMovementSystem implements System {
         });
         if (economy.health === 0 && world.status === 'playing') {
           world.status = 'lost';
-          // wave number is filled in once waves exist (SIM-09, step 3.5).
-          world.events.emit({ type: 'GameLost', tick: world.tick, wave: 0, score: economy.score });
+          world.events.emit({
+            type: 'GameLost',
+            tick: world.tick,
+            wave: world.waves.started,
+            score: economy.score,
+          });
         }
         continue;
       }

@@ -121,7 +121,7 @@ describe('parseFlagsFromSearch', () => {
     expect(parseFlagsFromSearch('preset=optimized&scenario=showcase', FLAG_DEFINITIONS).values.scenario).toBe(
       'showcase',
     );
-    expect(parseFlagsFromSearch('preset=optimized', FLAG_DEFINITIONS).values.scenario).toBe('sandbox');
+    expect(parseFlagsFromSearch('preset=optimized', FLAG_DEFINITIONS).values.scenario).toBe('standard');
   });
 
   it('a setting flag needs no baseline, optimized, or steps', () => {

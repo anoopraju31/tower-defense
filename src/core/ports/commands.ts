@@ -46,6 +46,7 @@ export type CommandRejection =
   | 'unknown-tower'
   | 'max-tier'
   | 'no-more-waves'
+  | 'wave-spawning'
   | 'queue-full';
 
 export type CommandResult = { readonly ok: true } | { readonly ok: false; readonly reason: CommandRejection };

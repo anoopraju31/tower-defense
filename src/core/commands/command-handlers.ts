@@ -2,6 +2,7 @@
 import { NO_ENTITY } from '../constants';
 import type { Command, CommandRejection, CommandResult } from '../ports/commands';
 import type { World } from '../world/world';
+import { startNextWave } from '../waves/wave-state';
 import { applyTier, createTower } from '../world/towers';
 
 const OK: CommandResult = { ok: true };
@@ -34,8 +35,9 @@ export function validateCommand(world: World, command: Command): CommandResult {
     case 'SetTargetingMode':
       return world.towers.has(command.towerId) ? OK : reject('unknown-tower');
     case 'CallNextWave':
-      // Waves arrive in step 3.5 (SIM-09). Until then there is never a next wave to call.
-      return reject('no-more-waves');
+      if (world.waves.started >= world.waves.set.waves.length) return reject('no-more-waves');
+      if (world.waves.spawning) return reject('wave-spawning');
+      return OK;
   }
 }
 
@@ -92,6 +94,7 @@ export function applyCommand(world: World, command: Command): CommandResult {
       return OK;
     }
     case 'CallNextWave':
-      return OK; // unreachable until 3.5: validation always rejects
+      startNextWave(world, true);
+      return OK;
   }
 }

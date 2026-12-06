@@ -17,13 +17,13 @@ describe('Phase 1 scripted scenario (seed 1)', () => {
   }
   const count = (type: GameEvent['type']) => events.filter((e) => e.type === type).length;
 
-  it('the defended game survives the whole schedule', () => {
-    expect(s.world.status).toBe('playing');
+  it('the defended game survives the whole schedule (one wave since 3.5, so surviving it is a win)', () => {
+    expect(s.world.status).toBe('won');
     expect(s.world.economy.health).toBeGreaterThan(0);
   });
 
   it('every spawned enemy is accounted for: killed or leaked', () => {
-    expect(s.world.spawns.next).toBe(SCENARIO_SCHEDULE.length);
+    expect(s.world.waves.cursor).toBe(SCENARIO_SCHEDULE.length);
     expect(s.world.enemies.count).toBe(0);
     expect(count('EnemyKilled') + count('EnemyLeaked')).toBe(SCENARIO_SCHEDULE.length);
   });

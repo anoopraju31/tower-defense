@@ -10,6 +10,7 @@ export interface DevReadoutModel {
   readonly towers: number;
   readonly projectiles: number;
   readonly status: string;
+  readonly wave: string;
   readonly mode: string;
 }
 
@@ -31,7 +32,7 @@ export function mountDevReadout(root: HTMLElement, help: string): DevReadout {
   return {
     update(m) {
       const text =
-        `Gold ${m.money} · Health ${m.health} · Score ${m.score} · ` +
+        `${m.wave} · Gold ${m.money} · Health ${m.health} · Score ${m.score} · ` +
         `Enemies ${m.enemies} · Towers ${m.towers} · Projectiles ${m.projectiles} · ` +
         `t=${(m.tick / 60).toFixed(0)}s · ${m.status}${m.mode ? ` · ${m.mode}` : ''}`;
       if (text !== last) {

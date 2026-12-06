@@ -33,7 +33,13 @@ export function hashWorld(world: World): number {
   h.f64(world.economy.money);
   h.f64(world.economy.health);
   h.f64(world.economy.score);
-  h.u32(world.spawns.next);
+  const waves = world.waves;
+  h.u32(waves.started);
+  h.u32(waves.spawning ? 1 : 0);
+  h.u32(waves.activeStartTick);
+  h.u32(waves.cursor);
+  h.u32(waves.nextStartTick);
+  h.u32(waves.clearedCount);
   h.u32(world.rng.getState());
 
   h.u32(world.enemies.count);

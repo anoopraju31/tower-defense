@@ -51,5 +51,6 @@ export function spawnEnemyAt(
   enemy.burnDps = 0;
   enemy.burnTicks = 0;
   enemy.alive = true;
+  world.waves.alive[wave]!++; // SIM-09 invariant 4 (decremented by Cleanup)
   return enemy;
 }

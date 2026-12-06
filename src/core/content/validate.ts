@@ -1,7 +1,9 @@
 // Spec: DATA-01. Validates raw content (typed TS data or JSON-like `unknown`) and resolves it into ContentTables.
 // Load time only: clarity over speed. Every problem is reported, with a path such as `towers[1] (cannon).tiers[0].cost`.
+import { EMPTY_WAVE_SET } from '../waves/wave-state';
+import type { CompiledWave, WaveSet, WaveSpawn } from '../waves/wave-state';
 import { ATTACK_KINDS } from './types';
-import type { ContentTables, EnemyType, RawContent, TowerTier, TowerType } from './types';
+import type { ContentTables, EnemyType, RawContent, TowerTier, TowerType, WaveSetDef } from './types';
 
 export class ContentValidationError extends Error {
   constructor(readonly problems: readonly string[]) {
@@ -179,18 +181,112 @@ function checkTowers(c: Checker, raw: Obj): void {
   }
 }
 
+const WAVE_KINDS = ['normal', 'swarm', 'armored', 'boss'];
+
+function checkWaves(c: Checker, raw: Obj, minWaves: number): void {
+  const set = raw.waves;
+  if (set === undefined) {
+    if (minWaves > 0) c.fail('waves', `required (at least ${minWaves} waves)`);
+    return;
+  }
+  if (!isObj(set)) {
+    c.fail('waves', 'must be an object');
+    return;
+  }
+  c.num(set, 'firstWaveDelayTicks', 'waves', 'int-non-negative');
+  c.num(set, 'breakTicks', 'waves', 'int-non-negative');
+  c.num(set, 'earlyCallBonusPerSecond', 'waves', 'non-negative');
+  const list = set.waves;
+  if (!Array.isArray(list)) {
+    c.fail('waves.waves', 'must be an array');
+    return;
+  }
+  if (list.length < minWaves) c.fail('waves.waves', `needs at least ${minWaves} waves (got ${list.length})`);
+  const enemyIds = new Set(
+    Array.isArray(raw.enemies) ? raw.enemies.map((e: unknown) => isObj(e) && e.id) : [],
+  );
+  list.forEach((wave: unknown, i) => {
+    const wp = `waves.waves[${i}] (wave ${i + 1})`;
+    if (!isObj(wave)) {
+      c.fail(wp, 'must be an object');
+      return;
+    }
+    if (!WAVE_KINDS.includes(wave.kind as string))
+      c.fail(`${wp}.kind`, `must be one of ${WAVE_KINDS.join(', ')}`);
+    c.num(wave, 'hpScale', wp, 'positive');
+    c.num(wave, 'clearBonus', wp, 'int-non-negative');
+    const groups = wave.groups;
+    if (!Array.isArray(groups) || groups.length === 0) {
+      c.fail(`${wp}.groups`, 'must be a non-empty array (every wave spawns at least one enemy)');
+      return;
+    }
+    groups.forEach((group: unknown, g) => {
+      const gp = `${wp}.groups[${g}]`;
+      if (!isObj(group)) {
+        c.fail(gp, 'must be an object');
+        return;
+      }
+      if (typeof group.enemy !== 'string' || !enemyIds.has(group.enemy)) {
+        c.fail(`${gp}.enemy`, `unknown enemy "${String(group.enemy)}"`);
+      }
+      c.num(group, 'count', gp, 'int-positive');
+      c.num(group, 'intervalTicks', gp, 'int-non-negative');
+      c.num(group, 'delayTicks', gp, 'int-non-negative');
+      if (group.path !== undefined && (!Number.isInteger(group.path) || (group.path as number) < -1)) {
+        c.fail(`${gp}.path`, 'must be an integer >= -1');
+      }
+    });
+  });
+}
+
+export interface ContentOptions {
+  /** Minimum number of waves (F2). Default 50; tests that do not need the campaign pass 0. */
+  readonly minWaves?: number;
+}
+
 /** Every problem with `raw`, or an empty list when it is valid (DATA-01 invariant 1). */
-export function validateContent(raw: unknown): string[] {
+export function validateContent(raw: unknown, options: ContentOptions = {}): string[] {
   const c = new Checker();
   if (!isObj(raw)) return ['content: must be an object'];
   checkEnemies(c, raw);
   checkTowers(c, raw);
+  checkWaves(c, raw, options.minWaves ?? 50);
   return c.problems;
 }
 
+/** Turns wave groups into one sorted spawn list per wave (SIM-09). */
+export function compileWaves(def: WaveSetDef, enemyIndex: ReadonlyMap<string, number>): WaveSet {
+  const waves: CompiledWave[] = def.waves.map((wave, i) => {
+    const entries: WaveSpawn[] = [];
+    for (const group of wave.groups) {
+      for (let k = 0; k < group.count; k++) {
+        entries.push({
+          offset: group.delayTicks + k * group.intervalTicks,
+          enemy: enemyIndex.get(group.enemy)!,
+          path: group.path ?? -1,
+        });
+      }
+    }
+    entries.sort((a, b) => a.offset - b.offset); // stable: ties keep group order
+    return Object.freeze({
+      number: i + 1,
+      kind: wave.kind,
+      hpScale: wave.hpScale,
+      clearBonus: wave.clearBonus,
+      entries: Object.freeze(entries),
+    });
+  });
+  return Object.freeze({
+    firstWaveDelayTicks: def.firstWaveDelayTicks,
+    breakTicks: def.breakTicks,
+    earlyCallBonusPerSecond: def.earlyCallBonusPerSecond,
+    waves: Object.freeze(waves),
+  });
+}
+
 /** Validates, then resolves defaults and references. Throws ContentValidationError listing every problem. */
-export function buildContent(raw: RawContent): ContentTables {
-  const problems = validateContent(raw);
+export function buildContent(raw: RawContent, options: ContentOptions = {}): ContentTables {
+  const problems = validateContent(raw, options);
   if (problems.length > 0) throw new ContentValidationError(problems);
 
   const enemyIndex = new Map(raw.enemies.map((e, i) => [e.id, i]));
@@ -240,5 +336,6 @@ export function buildContent(raw: RawContent): ContentTables {
     enemies: Object.freeze(enemies),
     towerIndex: new Map(raw.towers.map((t, i) => [t.id, i])),
     enemyIndex,
+    waves: raw.waves ? compileWaves(raw.waves, enemyIndex) : EMPTY_WAVE_SET,
   });
 }

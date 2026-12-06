@@ -127,7 +127,6 @@ describe('APP-02 UpgradeTower / SellTower / SetTargetingMode', () => {
 
   it('projectiles of a sold tower keep flying and can still hit', () => {
     const { sim, world, tower } = withTower();
-    world.spawns.next = 0;
     const enemy = world.enemies.add()!;
     Object.assign(enemy, { x: tower.x + 40, y: tower.y, prevX: tower.x + 40, prevY: tower.y });
     Object.assign(enemy, { hp: 100, maxHp: 100, speed: 0, radius: 8, alive: true, path: 0, progress: 0 });

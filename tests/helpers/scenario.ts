@@ -1,10 +1,10 @@
 // Scripted headless scenario used by the Phase 1 gate tests (SIM-11).
 import type { Command } from '../../src/core/ports/commands';
-import type { SpawnEntry } from '../../src/core/world/world';
 import { makeTestSimulation } from './fixtures';
+import type { ScheduledSpawn } from './fixtures';
 
 /** 80 enemies over ~27 s, mixed types, random path choice (exercises the seeded RNG). */
-export const SCENARIO_SCHEDULE: readonly SpawnEntry[] = Array.from({ length: 80 }, (_, i) => ({
+export const SCENARIO_SCHEDULE: readonly ScheduledSpawn[] = Array.from({ length: 80 }, (_, i) => ({
   tick: 60 + i * 20,
   enemy: i % 7 === 6 ? 2 : i % 3 === 2 ? 1 : 0,
   path: -1,

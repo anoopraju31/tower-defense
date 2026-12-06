@@ -12,7 +12,9 @@ export class CleanupSystem implements System {
     const enemies = world.enemies;
     for (let i = enemies.items.length - 1; i >= 0; i--) {
       const e = enemies.items[i]!;
-      if (!e.alive) enemies.remove(e.id);
+      if (e.alive) continue;
+      world.waves.alive[e.wave]!--; // SIM-09: per-wave living count
+      enemies.remove(e.id);
     }
     const projectiles = world.projectiles;
     for (let i = projectiles.items.length - 1; i >= 0; i--) {

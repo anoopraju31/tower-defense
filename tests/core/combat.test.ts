@@ -162,8 +162,9 @@ describe('SIM-07 full pipeline', () => {
     for (let i = 0; i < 600; i++) sim.step();
     const types = drain(events).map((e) => e.type);
     expect(types.filter((t) => t === 'EnemyKilled')).toHaveLength(2);
-    expect(world.economy.money).toBe(money + 10);
-    expect(world.economy.score).toBe(20);
+    expect(world.economy.money).toBe(money + 10); // the single test wave has clearBonus 0
+    expect(world.economy.score).toBe(20 + 25); // two kills + clearing wave 1 (SIM-10)
+    expect(types).toContain('GameWon');
     expect(world.economy.health).toBe(world.config.startingHealth);
     expect(world.enemies.count).toBe(0);
     expect(world.projectiles.count).toBe(0);

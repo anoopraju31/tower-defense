@@ -1,6 +1,7 @@
 // Spec: APP-03. Pure input logic, run once per frame. Changes the world only through the CommandSink (invariant 1).
 import { validateCommand } from '../../core/commands/command-handlers';
 import type { CommandSink, PlaceTower } from '../../core/ports/commands';
+import { TARGETING_MODES } from '../../core/targeting/strategies';
 import type { World } from '../../core/world/world';
 import type { Camera } from '../camera/camera';
 import type { UiState } from '../ui-state';
@@ -119,6 +120,10 @@ export class InputController {
       if (this.ui.buildType) this.ui.selectedTowerId = -1;
     } else if (key === 'escape') {
       this.cancel();
+    } else if (key === 'n' || key === ' ') {
+      this.commands.dispatch({ type: 'CallNextWave' });
+    } else if (key === 'u' || key === 'x' || key === 'delete' || key === 't') {
+      this.selectedTowerCommand(key);
     } else if (key === '+' || key === '=') {
       this.camera.zoomAt(
         KEY_ZOOM_FACTOR,
@@ -132,6 +137,18 @@ export class InputController {
         this.camera.viewportCssHeight / 2,
       );
     }
+  }
+
+  /** Phase 3 keys (APP-03): upgrade, sell, cycle targeting on the selected tower. */
+  private selectedTowerCommand(key: string): void {
+    const towerId = this.ui.selectedTowerId;
+    const tower = towerId >= 0 ? this.world.towers.get(towerId) : undefined;
+    if (!tower) return;
+    if (key === 'u') this.commands.dispatch({ type: 'UpgradeTower', towerId });
+    else if (key === 't') {
+      const next = TARGETING_MODES[(TARGETING_MODES.indexOf(tower.mode) + 1) % TARGETING_MODES.length]!;
+      this.commands.dispatch({ type: 'SetTargetingMode', towerId, mode: next });
+    } else this.commands.dispatch({ type: 'SellTower', towerId });
   }
 
   private applyKeyPan(frameMs: number): void {

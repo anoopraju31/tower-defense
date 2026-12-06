@@ -165,3 +165,62 @@ describe('APP-03 camera input', () => {
     expect(camera.zoom).toBeCloseTo(0.8);
   });
 });
+
+describe('APP-03 Phase 3 keys', () => {
+  function withSelectedTower() {
+    const ctx = setup();
+    ctx.run(ctx.key('1'), ...ctx.click(40, 40));
+    ctx.sim.step();
+    ctx.run(...ctx.click(40, 40));
+    const tower = ctx.world.towers.items[0]!;
+    expect(ctx.ui.selectedTowerId).toBe(tower.id);
+    return { ...ctx, tower };
+  }
+
+  it('U upgrades the selected tower', () => {
+    const { sim, run, key, tower } = withSelectedTower();
+    run(key('u'));
+    sim.step();
+    expect(tower.tier).toBe(2);
+  });
+
+  it('T cycles the targeting mode', () => {
+    const { sim, run, key, tower } = withSelectedTower();
+    run(key('t'));
+    sim.step();
+    expect(tower.mode).toBe('last');
+    run(key('t'));
+    sim.step();
+    run(key('t'));
+    sim.step();
+    run(key('t'));
+    sim.step();
+    expect(tower.mode).toBe('first');
+  });
+
+  it('X and Delete sell the selected tower; the selection then clears', () => {
+    for (const k of ['x', 'delete']) {
+      const { sim, world, ui, run, key } = withSelectedTower();
+      run(key(k));
+      sim.step();
+      run();
+      expect(world.towers.count).toBe(0);
+      expect(ui.selectedTowerId).toBe(-1);
+    }
+  });
+
+  it('tower keys do nothing without a selection', () => {
+    const { bus, run, key } = setup();
+    run(key('u'), key('x'), key('t'));
+    expect(bus.lastResult).toEqual({ ok: true }); // nothing was dispatched
+  });
+
+  it('N and Space dispatch CallNextWave', () => {
+    for (const k of ['n', ' ']) {
+      const { bus, run, key } = setup();
+      run(key(k));
+      // The test world has no waves, so the command is dispatched and rejected by the core.
+      expect(bus.lastResult).toEqual({ ok: false, reason: 'no-more-waves' });
+    }
+  });
+});

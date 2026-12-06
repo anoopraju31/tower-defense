@@ -4,6 +4,9 @@ import type { RawContent } from '../../src/core/content/types';
 import { buildContent, ContentValidationError, validateContent } from '../../src/core/content/validate';
 import { GAME_CONTENT, loadGameContent } from '../../src/data/content';
 
+/** These cases are about towers and enemies; wave rules have their own tests below. */
+const NO_WAVES = { minWaves: 0 };
+
 const VALID: RawContent = {
   towers: [
     {
@@ -71,7 +74,7 @@ describe('DATA-01 content validation', () => {
   });
 
   it('resolves defaults and references', () => {
-    const c = buildContent(VALID);
+    const c = buildContent(VALID, NO_WAVES);
     expect(c.enemies[0]).toMatchObject({ armor: 3, slowResist: 0, splitInto: 1, splitCount: 2, boss: false });
     expect(c.enemies[1]).toMatchObject({ armor: 0, splitInto: -1, splitCount: 0 });
     expect(c.towers[1]!.tiers[1]).toMatchObject({
@@ -91,7 +94,7 @@ describe('DATA-01 content validation', () => {
   });
 
   it('resolved tables are frozen (invariant 8)', () => {
-    const c = buildContent(VALID);
+    const c = buildContent(VALID, NO_WAVES);
     expect(Object.isFrozen(c.enemies[0])).toBe(true);
     expect(Object.isFrozen(c.towers[0]!.tiers[0])).toBe(true);
   });
@@ -153,7 +156,7 @@ describe('DATA-01 content validation', () => {
 
   it.each(cases)('rejects: %s', (_name, fn, pattern) => {
     const raw = _name === 'not an object' ? 42 : mutate(fn);
-    const problems = validateContent(raw);
+    const problems = validateContent(raw, NO_WAVES);
     expect(
       problems.some((p) => pattern.test(p)),
       problems.join('\n'),
@@ -161,7 +164,7 @@ describe('DATA-01 content validation', () => {
   });
 
   it('pulse and hitscan towers do not need projectileSpeed', () => {
-    expect(validateContent(VALID)).toEqual([]);
+    expect(validateContent(VALID, NO_WAVES)).toEqual([]);
   });
 
   it('reports every problem at once and buildContent throws them all (invariant 1)', () => {
@@ -170,9 +173,9 @@ describe('DATA-01 content validation', () => {
       r.towers[0].tiers[0].cost = 0;
       r.towers[1].behavior = 'nope';
     }) as RawContent;
-    expect(validateContent(raw)).toHaveLength(3);
+    expect(validateContent(raw, NO_WAVES)).toHaveLength(3);
     try {
-      buildContent(raw);
+      buildContent(raw, NO_WAVES);
       expect.unreachable();
     } catch (error) {
       expect(error).toBeInstanceOf(ContentValidationError);
@@ -182,6 +185,78 @@ describe('DATA-01 content validation', () => {
   });
 
   it('ignores unknown extra fields (forward compatible)', () => {
-    expect(validateContent(mutate((r) => (r.enemies[0].flying = true)))).toEqual([]);
+    expect(
+      validateContent(
+        mutate((r) => (r.enemies[0].flying = true)),
+        NO_WAVES,
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe('DATA-01 wave validation', () => {
+  const wave = (groups: unknown[]) => ({ kind: 'normal', hpScale: 1, clearBonus: 5, groups });
+  const withWaves = (waves: unknown, extra: Record<string, unknown> = {}) => ({
+    ...VALID,
+    waves: { firstWaveDelayTicks: 0, breakTicks: 60, earlyCallBonusPerSecond: 1, waves, ...extra },
+  });
+  const group = { enemy: 'small', count: 3, intervalTicks: 10, delayTicks: 0 };
+
+  it('accepts a valid wave set and requires >= 50 waves by default (F2)', () => {
+    expect(validateContent(withWaves([wave([group])]), { minWaves: 1 })).toEqual([]);
+    expect(validateContent(withWaves([wave([group])]))).toEqual([
+      'waves.waves: needs at least 50 waves (got 1)',
+    ]);
+    expect(validateContent(VALID)).toEqual(['waves: required (at least 50 waves)']);
+  });
+
+  const cases: Array<[string, unknown, RegExp]> = [
+    ['empty wave', withWaves([wave([])]), /wave 1\)\.groups: must be a non-empty array/],
+    [
+      'unknown enemy',
+      withWaves([wave([{ ...group, enemy: 'ghost' }])]),
+      /groups\[0\]\.enemy: unknown enemy "ghost"/,
+    ],
+    ['count 0', withWaves([wave([{ ...group, count: 0 }])]), /groups\[0\]\.count: must be an integer >= 1/],
+    ['bad kind', withWaves([{ ...wave([group]), kind: 'epic' }]), /\.kind: must be one of/],
+    [
+      'fractional bonus',
+      withWaves([{ ...wave([group]), clearBonus: 1.5 }]),
+      /clearBonus: must be an integer >= 0/,
+    ],
+    ['bad path', withWaves([wave([{ ...group, path: -2 }])]), /\.path: must be an integer >= -1/],
+    [
+      'bad break',
+      withWaves([wave([group])], { breakTicks: -1 }),
+      /waves\.breakTicks: must be an integer >= 0/,
+    ],
+  ];
+  it.each(cases)('rejects: %s', (_name, raw, pattern) => {
+    const problems = validateContent(raw, { minWaves: 1 });
+    expect(
+      problems.some((p) => pattern.test(p)),
+      problems.join('\n'),
+    ).toBe(true);
+  });
+
+  it('compiles groups into one spawn list per wave, sorted by offset', () => {
+    const c = buildContent(
+      withWaves([
+        wave([
+          { enemy: 'big', count: 2, intervalTicks: 30, delayTicks: 0 },
+          { enemy: 'small', count: 2, intervalTicks: 10, delayTicks: 15, path: 1 },
+        ]),
+      ]) as RawContent,
+      { minWaves: 1 },
+    );
+    const w = c.waves.waves[0]!;
+    expect(w.number).toBe(1);
+    expect(w.entries).toEqual([
+      { offset: 0, enemy: 0, path: -1 },
+      { offset: 15, enemy: 1, path: 1 },
+      { offset: 25, enemy: 1, path: 1 },
+      { offset: 30, enemy: 0, path: -1 },
+    ]);
+    expect(c.waves.breakTicks).toBe(60);
   });
 });

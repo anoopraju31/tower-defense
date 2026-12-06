@@ -11,7 +11,7 @@ import { EventQueue } from '../../src/core/world/event-queue';
 import { createWorld, DEFAULT_WORLD_CONFIG } from '../../src/core/world/world';
 import { MEADOW_MAP } from '../../src/data/maps/meadow';
 import { loadGameContent } from '../../src/data/content';
-import { sandboxSchedule, SHOWCASE_COMMANDS, SHOWCASE_MONEY } from '../../src/data/scenarios/sandbox';
+import { SHOWCASE_COMMANDS, SHOWCASE_MONEY } from '../../src/data/scenarios/showcase';
 
 describe('showcase scenario (shipped data)', () => {
   it('all showcase towers are placed, fire projectiles, and kill enemies within 30 s', () => {
@@ -23,7 +23,6 @@ describe('showcase scenario (shipped data)', () => {
       rng: new Mulberry32Rng(1),
       events,
       config: { ...DEFAULT_WORLD_CONFIG, startingMoney: SHOWCASE_MONEY },
-      schedule: sandboxSchedule(),
     });
     const sim = new Simulation(world, new Pipeline(createBaselineSystems(), new NullMetrics()));
     for (const command of SHOWCASE_COMMANDS) expect(sim.submit(command)).toEqual({ ok: true });

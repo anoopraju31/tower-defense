@@ -12,16 +12,19 @@ import { RafScheduler } from '../app/loop/raf-scheduler';
 import { createUiState } from '../app/ui-state';
 import { observeCanvasSize } from '../app/view/canvas-size';
 import { createGameMap } from '../core/map/game-map';
+import type { ContentTables } from '../core/content/types';
 import type { Renderer } from '../core/ports/renderer';
 import type { SpatialIndex } from '../core/ports/spatial-index';
 import { Simulation } from '../core/simulation';
+import type { WaveState } from '../core/waves/wave-state';
+import type { TowerRecord } from '../core/world/records';
 import { createBaselineSystems } from '../core/systems/baseline-systems';
 import { Pipeline } from '../core/systems/pipeline';
 import { EventQueue } from '../core/world/event-queue';
 import { createWorld, DEFAULT_WORLD_CONFIG } from '../core/world/world';
 import { MEADOW_MAP } from '../data/maps/meadow';
 import { loadGameContent } from '../data/content';
-import { sandboxSchedule, SHOWCASE_COMMANDS, SHOWCASE_MONEY } from '../data/scenarios/sandbox';
+import { SHOWCASE_COMMANDS, SHOWCASE_MONEY } from '../data/scenarios/showcase';
 import { Canvas2DBaselineRenderer } from '../render/canvas2d/canvas2d-baseline-renderer';
 import { mountDevReadout } from '../ui/dev-readout';
 import { FLAG_DEFINITIONS } from './flag-definitions';
@@ -98,7 +101,6 @@ export function bootstrap(options: BootstrapOptions): AppHandle {
     rng: new Mulberry32Rng(flags.get('seed')),
     events,
     config: showcase ? { ...DEFAULT_WORLD_CONFIG, startingMoney: SHOWCASE_MONEY } : DEFAULT_WORLD_CONFIG,
-    schedule: sandboxSchedule(),
   });
   const sim = new Simulation(world, new Pipeline(createBaselineSystems(), new NullMetrics()));
   if (showcase) for (const command of SHOWCASE_COMMANDS) sim.submit(command);
@@ -124,7 +126,7 @@ export function bootstrap(options: BootstrapOptions): AppHandle {
   const towerKeys = world.content.towers.map((t, i) => `${i + 1} ${t.name}`).join(' · ');
   const readout = mountDevReadout(
     options.root,
-    `${towerKeys} · click: build/select · Shift+click: keep building · drag/WASD: pan · wheel/+/-: zoom · Esc/right-click: cancel`,
+    `${towerKeys} · click: build/select · Shift+click: keep building · U upgrade · X sell · T targeting · N/Space next wave · drag/WASD: pan · wheel/+/-: zoom · Esc: cancel`,
   );
   const eventBus = new EventBus();
   const session = new GameSession({
@@ -146,10 +148,11 @@ export function bootstrap(options: BootstrapOptions): AppHandle {
         towers: world.towers.count,
         projectiles: world.projectiles.count,
         status: world.status,
+        wave: waveText(world.waves, world.tick),
         mode: ui.buildType
           ? `Building ${ui.buildType}${commandBus.lastResult.ok ? '' : ` (${commandBus.lastResult.reason})`}`
           : ui.selectedTowerId >= 0
-            ? `Selected tower #${ui.selectedTowerId}`
+            ? selectedText(world.towers.get(ui.selectedTowerId), world.content.towers)
             : '',
       }),
   });
@@ -168,4 +171,21 @@ export function bootstrap(options: BootstrapOptions): AppHandle {
       canvas.remove();
     },
   };
+}
+
+/** Temporary readout text (replaced by the HUD, UI-01, in 4.2). */
+function waveText(waves: WaveState, tick: number): string {
+  const total = waves.set.waves.length;
+  if (waves.spawning) return `Wave ${waves.started}/${total} incoming`;
+  if (waves.nextStartTick >= 0) {
+    return `Wave ${waves.started}/${total} · next in ${Math.ceil((waves.nextStartTick - tick) / 60)}s (N)`;
+  }
+  return `Wave ${waves.started}/${total}`;
+}
+
+function selectedText(tower: TowerRecord | undefined, types: ContentTables['towers']): string {
+  if (!tower) return '';
+  const type = types[tower.type]!;
+  const next = type.tiers[tower.tier];
+  return `${type.name} T${tower.tier} [${tower.mode}]${next ? ` · U: upgrade ${next.cost}g` : ' · max tier'}`;
 }

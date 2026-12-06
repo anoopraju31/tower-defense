@@ -1,5 +1,6 @@
 // Spec: DATA-01. Raw (authored) content shapes and the resolved tables the core consumes.
 import type { EnemyTypeId, TowerTypeId } from '../ports/ids';
+import type { WaveSet } from '../waves/wave-state';
 
 /** How a tower attacks (SIM-07 §TowerFiringSystem). */
 export type AttackKind = 'projectile' | 'splash' | 'pulse' | 'hitscan';
@@ -49,9 +50,38 @@ export interface TowerTypeDef {
   readonly tiers: readonly TowerTierDef[];
 }
 
+/** DATA-04. */
+export type WaveKind = 'normal' | 'swarm' | 'armored' | 'boss';
+
+export interface WaveGroupDef {
+  readonly enemy: EnemyTypeId;
+  readonly count: number;
+  readonly intervalTicks: number;
+  /** Ticks after the wave starts until the group's first spawn. */
+  readonly delayTicks: number;
+  /** Index into the map's paths; -1 or omitted = random per enemy (seeded RNG). */
+  readonly path?: number;
+}
+
+export interface WaveDef {
+  readonly kind: WaveKind;
+  readonly hpScale: number;
+  readonly clearBonus: number;
+  readonly groups: readonly WaveGroupDef[];
+}
+
+export interface WaveSetDef {
+  readonly firstWaveDelayTicks: number;
+  readonly breakTicks: number;
+  readonly earlyCallBonusPerSecond: number;
+  readonly waves: readonly WaveDef[];
+}
+
 export interface RawContent {
   readonly towers: readonly TowerTypeDef[];
   readonly enemies: readonly EnemyTypeDef[];
+  /** Omitted only in tests that do not use waves. */
+  readonly waves?: WaveSetDef;
 }
 
 // ---- Resolved shapes: every field present, references turned into indexes. Never mutated by the core. ----
@@ -101,4 +131,6 @@ export interface ContentTables {
   readonly enemies: readonly EnemyType[];
   readonly towerIndex: ReadonlyMap<TowerTypeId, number>;
   readonly enemyIndex: ReadonlyMap<EnemyTypeId, number>;
+  /** Compiled waves (SIM-09); empty when the raw content has none. */
+  readonly waves: WaveSet;
 }

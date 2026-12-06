@@ -49,14 +49,18 @@ function generateWaves(params?: Partial<WaveGeneratorParams>): WaveSetDef; // pu
 - **Special waves:** every 10th wave is a **boss** wave (boss count `w / 10`, plus escorts); other multiples of 5
   alternate **swarm** (mostly swarmers/runners) and **armored** (mostly tanks) waves. All others are **normal**.
 - **Groups** within a wave start one after another (`delayTicks` = previous group's end + a short gap).
-- **Paths:** groups alternate between "random per enemy" and fixed paths so both lanes see pressure.
+- **Normal waves** contain every unlocked enemy; a rotating _theme_ enemy (`unlocked[w mod n]`) gets triple weight.
+- **Paths:** random per enemy (seeded RNG), so both lanes see pressure. The generator does not know the map; fixed
+  paths (`path ≥ 0`) are supported by the schema for hand-made waves.
 
 ## Invariants
 
 1. ≥ 50 waves (F2), each with ≥ 1 enemy.
-2. **Progressive difficulty (F18):** `budget(w)` is strictly increasing; the wave's total effective hp
-   (`Σ count × hp × hpScale`) is non-decreasing over each run of normal waves and higher at wave 50 than at any earlier
-   wave.
+2. **Progressive difficulty (F18):** `budget(w)` is strictly increasing; the wave's **threat**
+   (`Σ count × THREAT × hpScale`, the generator's difficulty measure) never decreases from one normal wave to the next;
+   **effective hp** (`Σ count × hp × hpScale`, split children included) is higher in every 5-wave window than in the
+   previous one, and highest at wave 50. (Raw effective hp alone may dip slightly on a runner-themed wave, which trades
+   hp for speed; that is why threat is the per-wave measure.)
 3. The generator is deterministic: same params → identical `WaveSetDef`.
 
 ## Balance criteria (Q5), checked by bots in `tests/balance/`

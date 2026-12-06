@@ -106,7 +106,7 @@ describe('SIM-04 WaveSpawner (Phase 1 schedule) and Cleanup', () => {
     world.tick = 2;
     spawner.update(world);
     expect(world.enemies.count).toBe(3);
-    expect(world.spawns.next).toBe(3);
+    expect(world.waves.cursor).toBe(3);
   });
 
   it('path -1 picks a path with the seeded RNG (deterministic per seed)', () => {

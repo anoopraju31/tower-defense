@@ -5,6 +5,8 @@ import type { GameMap } from '../map/game-map';
 import type { EventSink } from '../ports/events';
 import type { Rng } from '../ports/rng';
 import type { SpatialIndex } from '../ports/spatial-index';
+import { createWaveState } from '../waves/wave-state';
+import type { WaveSet, WaveState } from '../waves/wave-state';
 import { ObjectStore } from './object-store';
 import { makeEnemyRecord, makeProjectileRecord, makeTowerRecord } from './records';
 import type { EnemyRecord, ProjectileRecord, TowerRecord } from './records';
@@ -31,22 +33,6 @@ export const DEFAULT_WORLD_CONFIG: WorldConfig = {
   capacity: { enemies: 20_000, towers: 1_000, projectiles: 10_000 },
 };
 
-/** One scheduled spawn (Phase 1 flat schedule; SIM-09 replaces it with waves in step 3.5). */
-export interface SpawnEntry {
-  /** Tick on which the enemy spawns. Entries must be sorted by tick. */
-  readonly tick: number;
-  /** Index into `content.enemies`. */
-  readonly enemy: number;
-  /** Index into `map.paths`, or -1 to pick one with the seeded RNG. */
-  readonly path: number;
-}
-
-export interface SpawnSchedule {
-  readonly entries: readonly SpawnEntry[];
-  /** Index of the next entry to spawn. */
-  next: number;
-}
-
 export interface Economy {
   money: number;
   health: number;
@@ -67,7 +53,8 @@ export interface World {
   readonly towers: TowerStore;
   readonly projectiles: ProjectileStore;
   readonly economy: Economy;
-  readonly spawns: SpawnSchedule;
+  /** Wave progress (SIM-09). */
+  readonly waves: WaveState;
   /** Rebuilt every tick by SpatialIndexRebuild. Hot-swappable (flag `index`). */
   spatial: SpatialIndex;
   readonly rng: Rng;
@@ -84,7 +71,8 @@ export interface CreateWorldOptions {
   readonly rng: Rng;
   readonly events: EventSink;
   readonly config?: WorldConfig;
-  readonly schedule?: readonly SpawnEntry[];
+  /** Default: `content.waves`. */
+  readonly waves?: WaveSet;
 }
 
 export function createWorld(options: CreateWorldOptions): World {
@@ -100,7 +88,7 @@ export function createWorld(options: CreateWorldOptions): World {
     towers: new ObjectStore(config.capacity.towers, makeTowerRecord),
     projectiles: new ObjectStore(config.capacity.projectiles, makeProjectileRecord),
     economy: { money: config.startingMoney, health: config.startingHealth, score: 0 },
-    spawns: { entries: options.schedule ?? [], next: 0 },
+    waves: createWaveState(options.waves ?? options.content.waves),
     spatial: options.spatial,
     rng: options.rng,
     events: options.events,

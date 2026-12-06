@@ -11,7 +11,10 @@ import { createBaselineSystems } from '../../src/core/systems/baseline-systems';
 import { Pipeline } from '../../src/core/systems/pipeline';
 import { EventQueue } from '../../src/core/world/event-queue';
 import { createWorld, DEFAULT_WORLD_CONFIG } from '../../src/core/world/world';
-import type { SpawnEntry, WorldConfig } from '../../src/core/world/world';
+import type { WaveDef } from '../../src/core/content/types';
+import { compileWaves } from '../../src/core/content/validate';
+import type { WaveSet } from '../../src/core/waves/wave-state';
+import type { WorldConfig } from '../../src/core/world/world';
 
 export const TEST_ENEMIES: readonly EnemyTypeDef[] = [
   { id: 'grunt', name: 'Grunt', hp: 10, speed: 60, radius: 8, reward: 5, score: 10, leakDamage: 1 },
@@ -124,9 +127,54 @@ export const TEST_MAP: MapDefinition = {
   base: [11, 4],
 };
 
+/** A spawn at an absolute tick (Phase 1 style). `schedule` fixtures become one wave that starts at tick 0. */
+export interface ScheduledSpawn {
+  readonly tick: number;
+  /** Index into TEST_ENEMIES. */
+  readonly enemy: number;
+  /** Path index, or -1 for random. */
+  readonly path: number;
+}
+
+/** One wave starting at tick 0 with each spawn at `offset = tick` (same ticks as the Phase 1 flat schedule). */
+export function singleWave(schedule: readonly ScheduledSpawn[]): WaveSet {
+  const entries = [...schedule].sort((a, b) => a.tick - b.tick);
+  return {
+    firstWaveDelayTicks: 0,
+    breakTicks: 0,
+    earlyCallBonusPerSecond: 0,
+    waves: [
+      {
+        number: 1,
+        kind: 'normal',
+        hpScale: 1,
+        clearBonus: 0,
+        entries: entries.map((e) => ({ offset: e.tick, enemy: e.enemy, path: e.path })),
+      },
+    ],
+  };
+}
+
+/** Compiles hand-written waves against the test enemies. */
+export function testWaves(
+  waves: readonly WaveDef[],
+  timing: { firstWaveDelayTicks?: number; breakTicks?: number; earlyCallBonusPerSecond?: number } = {},
+): WaveSet {
+  return compileWaves(
+    {
+      firstWaveDelayTicks: timing.firstWaveDelayTicks ?? 0,
+      breakTicks: timing.breakTicks ?? 0,
+      earlyCallBonusPerSecond: timing.earlyCallBonusPerSecond ?? 0,
+      waves,
+    },
+    new Map(TEST_ENEMIES.map((e, i) => [e.id, i])),
+  );
+}
+
 export interface TestWorldOptions {
   map?: MapDefinition;
-  schedule?: readonly SpawnEntry[];
+  schedule?: readonly ScheduledSpawn[];
+  waves?: WaveSet;
   seed?: number;
   config?: Partial<WorldConfig>;
 }
@@ -135,12 +183,12 @@ export function makeTestWorld(options: TestWorldOptions = {}) {
   const events = new EventQueue();
   const world = createWorld({
     map: createGameMap(options.map ?? TEST_MAP),
-    content: buildContent({ towers: TEST_TOWERS, enemies: TEST_ENEMIES }),
+    content: buildContent({ towers: TEST_TOWERS, enemies: TEST_ENEMIES }, { minWaves: 0 }),
     spatial: new BruteForceIndex(),
     rng: new Mulberry32Rng(options.seed ?? 1),
     events,
     config: { ...DEFAULT_WORLD_CONFIG, ...options.config },
-    schedule: options.schedule,
+    waves: options.waves ?? (options.schedule ? singleWave(options.schedule) : undefined),
   });
   return { world, events };
 }

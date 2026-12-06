@@ -68,7 +68,7 @@ export class DomInputSource {
     onWindow('keydown', (e) => {
       if (isEditable(e.target)) return;
       const key = e.key.toLowerCase();
-      if (key.startsWith('arrow')) e.preventDefault();
+      if (key.startsWith('arrow') || key === ' ') e.preventDefault(); // no page scroll
       this.queue.push({ kind: 'key-down', key, shift: e.shiftKey, repeat: e.repeat });
     });
     onWindow('keyup', (e) => this.queue.push({ kind: 'key-up', key: e.key.toLowerCase() }));

@@ -67,9 +67,9 @@ export const FLAG_DEFINITIONS = {
   scenario: enumFlag({
     category: 'setting',
     description:
-      'What to load: sandbox (endless stream, build freely) or showcase (pre-built towers, for screenshots and demos). Waves arrive in 3.5; stress scenarios in 5.2.',
-    options: ['sandbox', 'showcase'],
-    default: 'sandbox',
+      'What to load: standard (the 50-wave campaign) or showcase (same campaign with pre-built towers, for screenshots and demos). Stress scenarios in 5.2.',
+    options: ['standard', 'showcase'],
+    default: 'standard',
     live: false,
   }),
   perf: booleanFlag({
