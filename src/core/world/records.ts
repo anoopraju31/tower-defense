@@ -23,6 +23,12 @@ export interface EnemyRecord {
   reward: number;
   score: number;
   leakDamage: number;
+  /** Flat damage reduction per hit (SIM-07 §Damage). */
+  armor: number;
+  /** Fraction of incoming slow ignored (SIM-08). */
+  slowResist: number;
+  /** Wave number that spawned this enemy (0: not from a wave). */
+  wave: number;
   alive: boolean;
 }
 
@@ -87,6 +93,9 @@ export function makeEnemyRecord(id: EntityId): EnemyRecord {
     reward: 0,
     score: 0,
     leakDamage: 0,
+    armor: 0,
+    slowResist: 0,
+    wave: 0,
     alive: true,
   };
 }

@@ -18,6 +18,7 @@ export const PALETTE = {
   /** Hitscan beam and pulse ring flashes (SIM-07 firedTick). */
   beam: '#d2a6ff',
   pulse: '#9be7ff',
+  armor: '#c0c8d0',
   healthBack: 'rgba(0, 0, 0, 0.6)',
   healthFront: '#7fd962',
   rangeFill: 'rgba(89, 194, 255, 0.10)',

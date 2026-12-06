@@ -17,7 +17,36 @@ export const TEST_ENEMIES: readonly EnemyTypeDef[] = [
   { id: 'grunt', name: 'Grunt', hp: 10, speed: 60, radius: 8, reward: 5, score: 10, leakDamage: 1 },
   { id: 'runner', name: 'Runner', hp: 4, speed: 120, radius: 6, reward: 3, score: 6, leakDamage: 1 },
   { id: 'tank', name: 'Tank', hp: 100, speed: 30, radius: 12, reward: 20, score: 50, leakDamage: 5 },
+  {
+    id: 'splitter',
+    name: 'Splitter',
+    hp: 20,
+    speed: 40,
+    radius: 10,
+    reward: 6,
+    score: 12,
+    leakDamage: 2,
+    split: { into: 'runner', count: 2 },
+  },
+  {
+    id: 'armored',
+    name: 'Armored',
+    hp: 50,
+    speed: 30,
+    radius: 12,
+    reward: 8,
+    score: 16,
+    leakDamage: 2,
+    armor: 4,
+  },
 ];
+
+/** Enemy type indexes in TEST_ENEMIES. */
+export const GRUNT = 0;
+export const RUNNER = 1;
+export const TANK = 2;
+export const SPLITTER = 3;
+export const ARMORED = 4;
 
 export const TEST_TOWERS: readonly TowerTypeDef[] = [
   {

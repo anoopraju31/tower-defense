@@ -185,6 +185,13 @@ export class Canvas2DBaselineRenderer implements Renderer {
       ctx.fillStyle = colorAt(PALETTE.enemies, e.type);
       ctx.fill();
       this.stats.drawCalls++;
+      if (e.armor > 0) {
+        // Armored enemies get a steel rim.
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = PALETTE.armor;
+        ctx.stroke();
+        this.stats.drawCalls++;
+      }
       this.stats.drawnEntities++;
       if (e.hp < e.maxHp) {
         const w = e.radius * 2;

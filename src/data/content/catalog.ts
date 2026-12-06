@@ -59,7 +59,48 @@ export const TOWERS: readonly TowerTypeDef[] = [
 ];
 
 export const ENEMIES: readonly EnemyTypeDef[] = [
-  { id: 'grunt', name: 'Grunt', hp: 20, speed: 48, radius: 9, reward: 4, score: 10, leakDamage: 1 },
-  { id: 'runner', name: 'Runner', hp: 10, speed: 90, radius: 7, reward: 3, score: 8, leakDamage: 1 },
-  { id: 'tank', name: 'Tank', hp: 120, speed: 28, radius: 13, reward: 15, score: 40, leakDamage: 3 },
+  // Baseline foot soldier.
+  { id: 'grunt', name: 'Grunt', hp: 30, speed: 45, radius: 9, reward: 5, score: 10, leakDamage: 1 },
+  // Fast and fragile: slow it or out-shoot it.
+  { id: 'runner', name: 'Runner', hp: 18, speed: 85, radius: 7, reward: 4, score: 8, leakDamage: 1 },
+  // Slow, tough, armored: rapid fire bounces off, snipers pierce.
+  {
+    id: 'tank',
+    name: 'Tank',
+    hp: 160,
+    speed: 26,
+    radius: 13,
+    reward: 15,
+    score: 40,
+    leakDamage: 3,
+    armor: 6,
+  },
+  // Tiny and numerous: area damage.
+  { id: 'swarmer', name: 'Swarmer', hp: 8, speed: 70, radius: 5, reward: 1, score: 3, leakDamage: 1 },
+  // Bursts into swarmers when killed.
+  {
+    id: 'splitter',
+    name: 'Splitter',
+    hp: 70,
+    speed: 40,
+    radius: 11,
+    reward: 8,
+    score: 20,
+    leakDamage: 2,
+    split: { into: 'swarmer', count: 3 },
+  },
+  // Every 10th wave. Huge, armored, shrugs off most of a slow.
+  {
+    id: 'boss',
+    name: 'Boss',
+    hp: 1800,
+    speed: 20,
+    radius: 20,
+    reward: 150,
+    score: 500,
+    leakDamage: 10,
+    armor: 10,
+    slowResist: 0.6,
+    boss: true,
+  },
 ];
