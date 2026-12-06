@@ -22,12 +22,12 @@ export const DEFAULT_WAVE_PARAMS: WaveGeneratorParams = {
   budgetBase: 10,
   budgetGrowth: 1.07,
   budgetLinear: 2,
-  hpGrowth: 1.045,
+  hpGrowth: 1.085,
   firstWaveDelayTicks: 600,
   breakTicks: 600,
   earlyCallBonusPerSecond: 2,
-  clearBonusBase: 20,
-  clearBonusPerWave: 3,
+  clearBonusBase: 10,
+  clearBonusPerWave: 2,
 };
 
 /**
@@ -40,7 +40,7 @@ export const THREAT: Readonly<Record<string, number>> = {
   tank: 5.5,
   swarmer: 0.3,
   splitter: 3.2,
-  boss: 60,
+  boss: 35,
 };
 
 /** Ticks between spawns of one group (shrinks a little with the wave number). */
@@ -95,8 +95,8 @@ function composition(w: number, total: number): Array<[string, number]> {
       const escorts = Math.max(0, total - bosses * THREAT.boss!);
       return [
         ['boss', bosses * THREAT.boss!],
-        ['tank', escorts * 0.4],
-        ['runner', escorts * 0.6],
+        ['tank', escorts * 0.5],
+        ['grunt', escorts * 0.5],
       ];
     }
     case 'normal': {

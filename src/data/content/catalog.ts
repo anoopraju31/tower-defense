@@ -60,9 +60,9 @@ export const TOWERS: readonly TowerTypeDef[] = [
 
 export const ENEMIES: readonly EnemyTypeDef[] = [
   // Baseline foot soldier.
-  { id: 'grunt', name: 'Grunt', hp: 30, speed: 45, radius: 9, reward: 5, score: 10, leakDamage: 1 },
+  { id: 'grunt', name: 'Grunt', hp: 30, speed: 45, radius: 9, reward: 3, score: 10, leakDamage: 1 },
   // Fast and fragile: slow it or out-shoot it.
-  { id: 'runner', name: 'Runner', hp: 18, speed: 85, radius: 7, reward: 4, score: 8, leakDamage: 1 },
+  { id: 'runner', name: 'Runner', hp: 18, speed: 85, radius: 7, reward: 3, score: 8, leakDamage: 1 },
   // Slow, tough, armored: rapid fire bounces off, snipers pierce.
   {
     id: 'tank',
@@ -70,7 +70,7 @@ export const ENEMIES: readonly EnemyTypeDef[] = [
     hp: 160,
     speed: 26,
     radius: 13,
-    reward: 15,
+    reward: 9,
     score: 40,
     leakDamage: 3,
     armor: 6,
@@ -84,7 +84,7 @@ export const ENEMIES: readonly EnemyTypeDef[] = [
     hp: 70,
     speed: 40,
     radius: 11,
-    reward: 8,
+    reward: 5,
     score: 20,
     leakDamage: 2,
     split: { into: 'swarmer', count: 3 },
@@ -93,12 +93,12 @@ export const ENEMIES: readonly EnemyTypeDef[] = [
   {
     id: 'boss',
     name: 'Boss',
-    hp: 1800,
+    hp: 800,
     speed: 20,
     radius: 20,
-    reward: 150,
+    reward: 100,
     score: 500,
-    leakDamage: 10,
+    leakDamage: 5,
     armor: 10,
     slowResist: 0.6,
     boss: true,

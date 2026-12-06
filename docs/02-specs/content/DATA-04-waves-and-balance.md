@@ -72,7 +72,26 @@ Bots play the **real** simulation headlessly through the CommandBus (no cheating
 | **A: balanced** | mixed tower types on high-coverage tiles, upgrades, calls waves early when the field is empty | wins all waves  |
 | **B: naive**    | rapid towers only, never upgrades, at most 6 towers                                           | loses before 30 |
 
-"Not trivial": bot A must not finish with full health **or** bot B must lose before wave 30. Both are asserted.
+"Not trivial": bot A must not finish with full health **or** bot B must lose before wave 30. Both are asserted, plus
+bot A's first damage must come at wave 30 or later (difficulty rises over the campaign, not front-loaded).
+
+### Balance results (measured 2026-12-06, step 3.6, `tests/balance/balance.test.ts`)
+
+Headless runs of the shipped game (meadow map, `DEFAULT_WORLD_CONFIG`: 200 gold, 20 health). Game time assumes 60 ticks/s.
+
+| Seed | Bot A result | A health left | A first damage (wave) | A towers | A score | Game time | Bot B result |
+| ---- | ------------ | ------------- | --------------------- | -------- | ------- | --------- | ------------ |
+| 1    | won, 50/50   | 5             | 50                    | 130      | 92,457  | 38.8 min  | lost at 6    |
+| 2    | won, 50/50   | 5             | 50                    | 130      | 92,457  | 38.8 min  | lost at 6    |
+| 3    | won, 50/50   | 5             | 50                    | 130      | 92,457  | 38.8 min  | lost at 5    |
+
+Tuning history (3.6): the first pass (hp growth 1.045, boss 1800 hp / leak 10, rewards 5/4/15/1/8/150) let bot A win
+with full health and 177 towers, then any higher hp growth turned wave 50 into a coin flip because two boss leaks
+ended the game. Fixes: lower kill rewards and clear bonuses (less income), boss hp 800 and leak 5 (a leak hurts but is
+not fatal), hp growth 1.085 (late waves bite), boss threat 35 (matches its new hp, so wave 50 keeps the highest
+effective hp) with tank/grunt escorts. Honest caveats: (1) bot A places towers optimally by path coverage, so the
+mid-game is comfortable for it and its only damage is on the final boss wave; people will feel pressure earlier.
+(2) The margin is one boss: bot A ends at 5 health and a boss leak costs 5. Revisit with playtesting in 7.x.
 
 ## Edge cases
 
