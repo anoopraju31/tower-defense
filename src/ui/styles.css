@@ -28,3 +28,42 @@ body {
   display: grid;
   place-items: center;
 }
+
+.shell {
+  max-width: 760px;
+  padding: 24px;
+}
+
+.shell h1 {
+  margin: 0 0 4px;
+  color: var(--accent);
+  letter-spacing: 0.02em;
+}
+
+.shell-subtitle {
+  margin: 0 0 24px;
+  color: var(--muted);
+}
+
+.shell-flags {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.shell-flags th,
+.shell-flags td {
+  padding: 6px 10px;
+  text-align: left;
+  border-bottom: 1px solid #2a2f36;
+}
+
+.shell-flags th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.shell-warnings {
+  margin-top: 16px;
+  color: #f07178;
+}

@@ -14,6 +14,15 @@
    world (indexes are rebuilt every tick anyway; renderers rebuild their GPU/offscreen resources).
 5. **Dispose.** On restart or swap, call `dispose()` on replaced adapters so GPU buffers and listeners do not leak.
 
+## Implementation status
+
+| Responsibility                                                                                 | Status                                                                 |
+| ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| 1. Resolve flags (defaults <- `preset` <- URL params), validate definitions, warn on bad input | Done in 0.3 (`flags.ts`, `flag-definitions.ts`)                        |
+| Runtime flag store with subscriptions; URL kept in sync via `history.replaceState`             | Done in 0.3                                                            |
+| 2. Adapter registry with fallback to baseline for unimplemented values                         | Arrives with the first adapters (Phase 1)                              |
+| 4. Hot swap on flag change, 5. dispose replaced adapters                                       | Arrives with the first swappable adapter (1.5 `index`, 2.1 `renderer`) |
+
 ## Rules
 
 - No game logic here. Only construction and wiring.

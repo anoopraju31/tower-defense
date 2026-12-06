@@ -26,7 +26,7 @@ silently diverges from a spec.
 - Optimizations never delete the baseline. Every optimization is a flag value; the baseline value stays selectable.
 - Never fabricate benchmark numbers. If you cannot run the browser benchmark, write "pending measurement".
 - Do not claim a requirement is met without a test or measurement that shows it.
-- Ask before adding any dependency beyond Vite, TypeScript, Vitest, ESLint/Prettier (incl. typescript-eslint,
+- Ask before adding any dependency beyond Vite, TypeScript, Vitest, ESLint/Prettier (incl. @eslint/js, typescript-eslint,
   eslint-config-prettier), and Playwright.
 
 ## Working protocol

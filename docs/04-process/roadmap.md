@@ -5,7 +5,7 @@ Specs are written just before the phase that implements them (see "Specs written
 
 Status: ✅ done · 🔄 in progress · ⏳ not started
 
-## Phase 0 — Foundation 🔄
+## Phase 0 — Foundation 🔄 (steps done; awaiting gate review)
 
 Specs written: brief, matrix, glossary, architecture, ADR-000..006, standards, templates, AGENTS.md.
 

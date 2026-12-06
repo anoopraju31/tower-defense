@@ -3,6 +3,7 @@
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import prettier from 'eslint-config-prettier';
+import { defineConfig } from 'eslint/config';
 
 // ---------------------------------------------------------------------------------------------------------------
 // Dependency rules (import boundaries). Regex matches relative imports that climb into a forbidden top-level folder.
@@ -122,7 +123,7 @@ const PORTS_TYPES_ONLY = [
   message: 'src/core/ports holds interfaces and types only (dependency-rules.md).',
 }));
 
-export default tseslint.config(
+export default defineConfig(
   { ignores: ['dist/**', 'node_modules/**', 'coverage/**', 'bench/results/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
