@@ -2,12 +2,14 @@
 import { NullMetrics } from '../adapters/metrics/null-metrics';
 import { Mulberry32Rng } from '../adapters/rng/mulberry32';
 import { BruteForceIndex } from '../adapters/spatial/brute-force-index';
+import { Camera } from '../app/camera/camera';
 import { EventBus } from '../app/events/event-bus';
 import { GameSession } from '../app/game-session';
 import { RafScheduler } from '../app/loop/raf-scheduler';
+import { observeCanvasSize } from '../app/view/canvas-size';
 import { createContentTables } from '../core/content/types';
 import { createGameMap } from '../core/map/game-map';
-import type { CameraView, RenderOverlay, Renderer } from '../core/ports/renderer';
+import type { RenderOverlay, Renderer } from '../core/ports/renderer';
 import type { SpatialIndex } from '../core/ports/spatial-index';
 import { Simulation } from '../core/simulation';
 import { createBaselineSystems } from '../core/systems/baseline-systems';
@@ -100,8 +102,8 @@ export function bootstrap(options: BootstrapOptions): AppHandle {
 
   // ---- Presentation ----
   const renderer = resolve('renderer', flags.get('renderer'), 'canvas2d', RENDERERS, warn)(canvas);
-  // Step 2.1: fixed view that fits the whole map. Replaced by the pan/zoom Camera in step 2.2.
-  const camera = fitView(world.map.widthWorld, world.map.heightWorld);
+  const camera = new Camera();
+  camera.setWorldBounds(world.map.widthWorld, world.map.heightWorld);
   const overlay: RenderOverlay = {
     hoverTileX: -1,
     hoverTileY: -1,
@@ -109,13 +111,15 @@ export function bootstrap(options: BootstrapOptions): AppHandle {
     previewRange: 0,
     selectedTowerId: -1,
   };
-  const resize = () => {
-    const rect = canvas.getBoundingClientRect();
-    camera.update(rect.width, rect.height, window.devicePixelRatio || 1);
-    renderer.resize(rect.width, rect.height, window.devicePixelRatio || 1);
-  };
-  resize();
-  window.addEventListener('resize', resize);
+  let fitted = false;
+  const stopObserving = observeCanvasSize(canvas, (width, height, dpr) => {
+    camera.setViewport(width, height, dpr);
+    renderer.resize(width, height, dpr);
+    if (!fitted && width > 0 && height > 0) {
+      camera.fitToWorld();
+      fitted = true;
+    }
+  });
 
   const readout = mountDevReadout(options.root, 'Phase 2 build · ?scenario=showcase for pre-built towers');
   const eventBus = new EventBus();
@@ -147,37 +151,11 @@ export function bootstrap(options: BootstrapOptions): AppHandle {
     session,
     dispose() {
       session.stop();
-      window.removeEventListener('resize', resize);
+      stopObserving();
       unsubscribeUrl();
       readout.dispose();
       renderer.dispose();
       canvas.remove();
     },
   };
-}
-
-/** Temporary 2.1 camera: shows the whole map centered in the viewport. */
-function fitView(
-  worldWidth: number,
-  worldHeight: number,
-): CameraView & { update(w: number, h: number, dpr: number): void } {
-  const view = {
-    centerX: worldWidth / 2,
-    centerY: worldHeight / 2,
-    zoom: 1,
-    viewportCssWidth: 0,
-    viewportCssHeight: 0,
-    devicePixelRatio: 1,
-    visibleMinX: 0,
-    visibleMinY: 0,
-    visibleMaxX: worldWidth,
-    visibleMaxY: worldHeight,
-    update(w: number, h: number, dpr: number) {
-      view.viewportCssWidth = w;
-      view.viewportCssHeight = h;
-      view.devicePixelRatio = dpr;
-      view.zoom = Math.min(w / worldWidth, h / worldHeight) || 1;
-    },
-  };
-  return view;
 }
