@@ -17,15 +17,15 @@ export const SHOWCASE_COMMANDS: readonly Command[] = (
   [
     ['rapid', 13, 8],
     ['cannon', 11, 15],
-    ['rapid', 27, 12],
+    ['frost', 27, 12],
     ['rapid', 29, 10],
     ['cannon', 45, 12],
-    ['rapid', 43, 18],
+    ['sniper', 43, 18],
     ['rapid', 19, 30],
     ['cannon', 17, 28],
-    ['rapid', 35, 30],
+    ['frost', 35, 30],
     ['rapid', 49, 26],
     ['cannon', 51, 22],
-    ['rapid', 58, 22],
+    ['sniper', 56, 24],
   ] as const
 ).map(([towerType, tileX, tileY]) => ({ type: 'PlaceTower', towerType, tileX, tileY }));

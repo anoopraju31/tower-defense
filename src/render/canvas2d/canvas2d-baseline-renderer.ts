@@ -16,6 +16,8 @@ export interface Canvas2DSurface {
 const TOWER_RADIUS_TILES = 0.36;
 const BARREL_LENGTH_TILES = 0.45;
 const PROJECTILE_DRAW_RADIUS = 3;
+/** How long hitscan beams and pulse rings stay visible. */
+const FLASH_TICKS = 8;
 
 export class Canvas2DBaselineRenderer implements Renderer {
   readonly kind = 'canvas2d' as const;
@@ -62,6 +64,7 @@ export class Canvas2DBaselineRenderer implements Renderer {
     this.drawTowers(world, alpha);
     this.drawEnemies(world, alpha);
     this.drawProjectiles(world, alpha);
+    this.drawShotFlashes(world, alpha);
   }
 
   dispose(): void {
@@ -200,12 +203,53 @@ export class Canvas2DBaselineRenderer implements Renderer {
     const projectiles = world.projectiles.items;
     for (let i = 0; i < projectiles.length; i++) {
       const p = projectiles[i]!;
+      const shell = world.content.towers[p.towerType]!.behavior === 'splash';
       ctx.beginPath();
-      ctx.arc(lerp(p.prevX, p.x, alpha), lerp(p.prevY, p.y, alpha), PROJECTILE_DRAW_RADIUS, 0, Math.PI * 2);
-      ctx.fillStyle = PALETTE.projectile;
+      ctx.arc(
+        lerp(p.prevX, p.x, alpha),
+        lerp(p.prevY, p.y, alpha),
+        shell ? PROJECTILE_DRAW_RADIUS * 1.7 : PROJECTILE_DRAW_RADIUS,
+        0,
+        Math.PI * 2,
+      );
+      ctx.fillStyle = shell ? PALETTE.shell : PALETTE.projectile;
       ctx.fill();
       this.stats.drawCalls++;
       this.stats.drawnEntities++;
+    }
+  }
+
+  /**
+   * Instant attacks have no projectile: draw a fading beam (hitscan) or expanding ring (pulse) for a few ticks after
+   * `firedTick`. Derived from tower state; no effect entities until RND-07.
+   */
+  private drawShotFlashes(world: ReadonlyWorld, alpha: number): void {
+    const ctx = this.ctx;
+    const towers = world.towers.items;
+    const types = world.content.towers;
+    for (let i = 0; i < towers.length; i++) {
+      const t = towers[i]!;
+      if (t.firedTick < 0) continue;
+      // The shot happened during tick `firedTick`; world.tick is the next tick to simulate.
+      const age = (world.tick - 1 - t.firedTick + alpha) / FLASH_TICKS;
+      if (age < 0 || age >= 1) continue;
+      const behavior = types[t.type]!.behavior;
+      if (behavior !== 'hitscan' && behavior !== 'pulse') continue;
+      ctx.globalAlpha = 1 - age;
+      ctx.beginPath();
+      if (behavior === 'hitscan') {
+        ctx.moveTo(t.x, t.y);
+        ctx.lineTo(t.shotX, t.shotY);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = PALETTE.beam;
+      } else {
+        ctx.arc(t.x, t.y, t.range * (0.3 + 0.7 * age), 0, Math.PI * 2);
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = PALETTE.pulse;
+      }
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      this.stats.drawCalls++;
     }
   }
 }

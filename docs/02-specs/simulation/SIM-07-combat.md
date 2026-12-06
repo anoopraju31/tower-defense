@@ -34,12 +34,12 @@ interface AttackBehavior {
 }
 ```
 
-| Kind         | Fire                                                                                          | Impact                                                                                                     |
-| ------------ | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `projectile` | homing projectile with `damage`, `speed`, `towerType`, `tier`                                 | single target (ProjectileSystem)                                                                           |
-| `splash`     | same projectile                                                                               | every alive enemy within `splashRadius` of the impact point (spatial index query); burn if the tier has it |
-| `pulse`      | no projectile: every alive enemy within `range` takes `damage` and slow (spatial index query) | immediate                                                                                                  |
-| `hitscan`    | no projectile: the target takes `damage` immediately, armor piercing if the tier says so      | immediate                                                                                                  |
+| Kind         | Fire                                                                                          | Impact                                                                                                                                                    |
+| ------------ | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `projectile` | homing projectile with `damage`, `speed`, `towerType`, `tier`                                 | single target (ProjectileSystem)                                                                                                                          |
+| `splash`     | same projectile                                                                               | the directly hit target, plus every other alive enemy within `splashRadius` of the impact point (spatial index query), each once; burn if the tier has it |
+| `pulse`      | no projectile: every alive enemy within `range` takes `damage` and slow (spatial index query) | immediate                                                                                                                                                 |
+| `hitscan`    | no projectile: the target takes `damage` immediately, armor piercing if the tier says so      | immediate                                                                                                                                                 |
 
 Each shot sets `cooldownLeft = cooldownTicks`, `firedTick = tick`, `shotX/shotY` = target position (renderer draws a
 short beam/ring flash from these; no effect entities until RND-07). A full projectile store skips the shot and keeps

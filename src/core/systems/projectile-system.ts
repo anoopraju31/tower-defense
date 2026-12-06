@@ -1,13 +1,16 @@
-// Spec: SIM-07 §ProjectileSystem: homing movement, collision, damage.
+// Spec: SIM-07 §ProjectileSystem: homing movement, collision, impact (single target or splash).
+import { AreaQuery } from '../combat/area-query';
 import { PROJECTILE_RADIUS } from '../constants';
 import type { System } from '../ports/system';
 import { damageEnemy } from '../world/damage';
+import type { ProjectileRecord } from '../world/records';
 import type { World } from '../world/world';
 import { SystemIds } from './system-ids';
 
 export class ProjectileSystem implements System {
   readonly id = SystemIds.ProjectileMovement;
   readonly name = 'ProjectileMovement';
+  private readonly area = new AreaQuery();
 
   update(world: World, dt: number): void {
     const projectiles = world.projectiles.items;
@@ -50,14 +53,33 @@ export class ProjectileSystem implements System {
         const ey = e.y - p.y;
         const r = e.radius + PROJECTILE_RADIUS;
         if (ex * ex + ey * ey <= r * r && e.id === p.targetId) {
-          damageEnemy(world, e, p.damage);
           hit = true;
           break;
         }
       }
 
-      // 4/5. A hit consumes the projectile; reaching the last known point of a dead target expires it.
-      if (hit || (!targetAlive && p.x === p.targetX && p.y === p.targetY)) p.alive = false;
+      // 4/5. Impact on the target, or at the last known point of a dead target.
+      const arrivedDead = !targetAlive && p.x === p.targetX && p.y === p.targetY;
+      if (!hit && !arrivedDead) continue;
+      p.alive = false;
+      const tier = world.content.towers[p.towerType]!.tiers[p.tier - 1]!;
+      const direct = hit ? target! : undefined;
+      if (direct) damageEnemy(world, direct, p.damage);
+      if (tier.splashRadius > 0) this.explode(world, p, tier.splashRadius, direct ? direct.id : -1);
+      // A single-target projectile reaching a dead target's last point just expires.
+    }
+  }
+
+  /** Splash: every other alive enemy within `radius` of the impact point takes the full damage once. */
+  private explode(world: World, p: ProjectileRecord, radius: number, directId: number): void {
+    const n = this.area.query(world, p.x, p.y, radius);
+    const ids = this.area.ids;
+    const enemies = world.enemies;
+    for (let j = 0; j < n; j++) {
+      if (ids[j] === directId) continue; // already hit directly
+      const e = enemies.get(ids[j]!);
+      if (!e || !e.alive) continue;
+      damageEnemy(world, e, p.damage);
     }
   }
 }

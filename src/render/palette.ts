@@ -13,6 +13,11 @@ export const PALETTE = {
   /** Enemy colors by enemy type index. */
   enemies: ['#f07178', '#ffb454', '#a37acc', '#7fd962', '#39bae6', '#ff3333'],
   projectile: '#fff3b0',
+  /** Splash shells (larger, warmer). */
+  shell: '#ffb454',
+  /** Hitscan beam and pulse ring flashes (SIM-07 firedTick). */
+  beam: '#d2a6ff',
+  pulse: '#9be7ff',
   healthBack: 'rgba(0, 0, 0, 0.6)',
   healthFront: '#7fd962',
   rangeFill: 'rgba(89, 194, 255, 0.10)',

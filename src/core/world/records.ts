@@ -45,6 +45,11 @@ export interface TowerRecord {
   mode: TargetingMode;
   /** Total money spent on this tower (for the sell refund). */
   invested: number;
+  /** Tick of the last shot (-1: never). Read by renderers for beam/pulse flashes (SIM-07). */
+  firedTick: number;
+  /** Target position at the last shot. */
+  shotX: number;
+  shotY: number;
 }
 
 export interface ProjectileRecord {
@@ -59,6 +64,9 @@ export interface ProjectileRecord {
   targetY: number;
   damage: number;
   speed: number;
+  /** Firing tower's type index and tier at the time of the shot (impact rules: splash, effects). */
+  towerType: number;
+  tier: number;
   alive: boolean;
 }
 
@@ -100,6 +108,9 @@ export function makeTowerRecord(id: EntityId): TowerRecord {
     targetId: NO_ENTITY,
     mode: 'first',
     invested: 0,
+    firedTick: -1,
+    shotX: 0,
+    shotY: 0,
   };
 }
 
@@ -115,6 +126,8 @@ export function makeProjectileRecord(id: EntityId): ProjectileRecord {
     targetY: 0,
     damage: 0,
     speed: 0,
+    towerType: 0,
+    tier: 1,
     alive: true,
   };
 }

@@ -34,6 +34,7 @@ export function createTower(
   tower.cooldownLeft = 0;
   tower.targetId = NO_ENTITY;
   tower.mode = 'first';
+  tower.firedTick = -1;
   tower.invested = def.tiers[0]!.cost;
   applyTier(tower, 1, def.tiers[0]!);
   world.towerAt[tileY * world.map.width + tileX] = tower.id;

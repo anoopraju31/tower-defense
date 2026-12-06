@@ -58,6 +58,7 @@ export function hashWorld(world: World): number {
     h.u32(t.targetId);
     h.u32(MODE_CODE[t.mode]);
     h.f64(t.invested);
+    h.u32(t.firedTick);
   }
   h.u32(world.projectiles.count);
   for (const p of world.projectiles.items) {
@@ -66,6 +67,8 @@ export function hashWorld(world: World): number {
     h.f64(p.x);
     h.f64(p.y);
     h.f64(p.damage);
+    h.u32(p.towerType);
+    h.u32(p.tier);
     h.u32(p.alive ? 1 : 0);
   }
   return h.h >>> 0;

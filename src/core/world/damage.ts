@@ -2,8 +2,12 @@
 import type { EnemyRecord } from './records';
 import type { World } from './world';
 
-/** Applies damage; on the killing blow pays reward and score and emits EnemyKilled exactly once (invariant 1). */
-export function damageEnemy(world: World, enemy: EnemyRecord, amount: number): void {
+/**
+ * Applies damage; on the killing blow pays reward and score and emits EnemyKilled exactly once (invariant 1).
+ * `pierce`: armor piercing (sniper, burn). Armor itself arrives in step 3.3.
+ */
+export function damageEnemy(world: World, enemy: EnemyRecord, amount: number, pierce = false): void {
+  void pierce;
   if (!enemy.alive) return;
   enemy.hp -= amount;
   if (enemy.hp > 0) return;

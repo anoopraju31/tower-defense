@@ -30,7 +30,31 @@ export const TEST_TOWERS: readonly TowerTypeDef[] = [
       { cost: 80, damage: 5, range: 128, cooldownTicks: 6, projectileSpeed: 700 },
     ],
   },
+  {
+    id: 'boom',
+    name: 'Boom',
+    behavior: 'splash',
+    tiers: [{ cost: 60, damage: 3, range: 96, cooldownTicks: 30, projectileSpeed: 400, splashRadius: 40 }],
+  },
+  {
+    id: 'ice',
+    name: 'Ice',
+    behavior: 'pulse',
+    tiers: [{ cost: 60, damage: 2, range: 64, cooldownTicks: 20, slow: { factor: 0.5, ticks: 30 } }],
+  },
+  {
+    id: 'rail',
+    name: 'Rail',
+    behavior: 'hitscan',
+    tiers: [{ cost: 60, damage: 7, range: 200, cooldownTicks: 40, armorPiercing: true }],
+  },
 ];
+
+/** Tower type indexes in TEST_TOWERS. */
+export const RAPID = 0;
+export const BOOM = 1;
+export const ICE = 2;
+export const RAIL = 3;
 
 /**
  * 12x8 test map, tile size 32. Two spawns (west and north) merging into one corridor to the base at (11, 4).
