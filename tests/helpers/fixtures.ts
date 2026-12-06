@@ -1,6 +1,6 @@
 // Shared deterministic fixtures for headless tests. Grows step by step (map in 1.3, systems in 1.4+).
+import { BruteForceIndex } from '../../src/adapters/spatial/brute-force-index';
 import { Mulberry32Rng } from '../../src/adapters/rng/mulberry32';
-import type { SpatialIndex } from '../../src/core/ports/spatial-index';
 import { createGameMap } from '../../src/core/map/game-map';
 import type { MapDefinition } from '../../src/core/map/map-types';
 import { createContentTables } from '../../src/core/content/types';
@@ -26,15 +26,6 @@ export const TEST_TOWERS: readonly TowerTypeDef[] = [
     ],
   },
 ];
-
-/** Placeholder until BruteForceIndex exists (step 1.5): finds nothing. */
-const EMPTY_INDEX: SpatialIndex = {
-  kind: 'brute',
-  pointsTested: 0,
-  rebuild: () => {},
-  queryCircle: () => 0,
-  queryRect: () => 0,
-};
 
 /**
  * 12x8 test map, tile size 32. Two spawns (west and north) merging into one corridor to the base at (11, 4).
@@ -87,7 +78,7 @@ export function makeTestWorld(options: TestWorldOptions = {}) {
   const world = createWorld({
     map: createGameMap(options.map ?? TEST_MAP),
     content: createContentTables(TEST_TOWERS, TEST_ENEMIES),
-    spatial: EMPTY_INDEX,
+    spatial: new BruteForceIndex(),
     rng: new Mulberry32Rng(options.seed ?? 1),
     events,
     config: { ...DEFAULT_WORLD_CONFIG, ...options.config },
