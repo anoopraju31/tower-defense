@@ -1,0 +1,74 @@
+# Requirements matrix
+
+Every requirement in `task-brief.md` maps to the spec that defines it, the step that builds it, and the test or measurement
+that proves it. A requirement is **Met** only when the Evidence column points at a passing test or a recorded measurement.
+
+Status values: `Planned` (spec not written yet), `Specified` (spec written), `Built` (code merged, evidence missing),
+`Met` (evidence exists), `Pending measurement` (harness exists, browser run outstanding).
+
+## Functional
+
+| # | Requirement | Spec(s) | Step(s) | Test / evidence | Status |
+|---|---|---|---|---|---|
+| F1 | Playable start to finish, no external services | UI-03, APP-01 | 4.1, 4.5, 8.4 | Bot full-run test; no network calls in build (8.4 smoke) | Planned |
+| F2 | >= 50 waves | SIM-09, DATA-04 | 3.5 | Wave config validation test asserts `waves.length >= 50` | Planned |
+| F3 | >= 3 meaningfully different tower types | DATA-02, SIM-07 | 3.2 | Catalog test: distinct `AttackBehavior` per type | Planned |
+| F4 | >= 4 meaningfully different enemy types | DATA-03, SIM-08 | 3.3 | Catalog test: distinct traits (speed/armor/split/boss) | Planned |
+| F5 | Towers auto-target and attack | SIM-06, SIM-07 | 1.6, 1.7 | Headless scenario: tower kills enemy in range | Planned |
+| F6 | Enemies follow paths to the base | SIM-03 | 1.3, 1.4 | Path position tests; leak test | Planned |
+| F7 | Tower placement | APP-02, SIM-10 | 1.8, 2.3, 4.3 | Command tests (valid/invalid tile, funds) | Planned |
+| F8 | Upgrading | APP-02, DATA-02 | 1.8, 3.2, 4.3 | Command tests | Planned |
+| F9 | Selling | APP-02, SIM-10 | 1.8, 4.3 | Command tests (refund rule) | Planned |
+| F10 | Player health | SIM-10 | 1.4, 4.2 | Leak damage test | Planned |
+| F11 | Currency | SIM-10 | 1.7, 3.6 | Reward/spend tests | Planned |
+| F12 | Scoring | SIM-10 | 1.7, 3.6 | Score tests | Planned |
+| F13 | Victory | APP-01, UI-03 | 4.1, 4.5 | State machine test: wave 50 cleared -> Victory | Planned |
+| F14 | Game over | APP-01, UI-03 | 4.1, 4.5 | State machine test: health 0 -> GameOver | Planned |
+| F15 | Pause | SIM-01, APP-01 | 1.1, 4.4 | Loop test: paused => 0 ticks | Planned |
+| F16 | Restart | APP-01 | 4.1, 4.4 | Restart test: world equals fresh world; heap check in soak | Planned |
+| F17 | Game-speed controls | SIM-01 | 1.1, 4.4 | Loop test: 2x => 2x ticks per real second | Planned |
+| F18 | Difficulty increases progressively | SIM-09, DATA-04 | 3.5, 3.6 | Wave-budget monotonicity test; bot run curve | Planned |
+
+## Performance
+
+| # | Requirement | Spec(s) | Step(s) | Test / evidence | Status |
+|---|---|---|---|---|---|
+| P1 | Stress: 5,000 enemies + 100 towers + 1,000 projectiles simultaneously | PERF-02 | 5.2 | Scenario test asserts counts held during window | Planned |
+| P2 | >= 45 FPS for 95% of frames | PERF-01, PERF-03 | 5.4, 6.x | Benchmark runner p95 <= 22.2 ms, NUMBERS.md | Planned |
+| P3 | < 5% of frames over 33 ms | PERF-01, PERF-03 | 5.4, 6.x | Benchmark runner, NUMBERS.md | Planned |
+| P4 | Game stays interactive under stress | PERF-01, APP-03 | 5.2, 6.x | Input-latency probe in benchmark (command -> event within N frames) | Planned |
+| P5 | Memory broadly stable over a 50-wave run | PERF-06 | 8.1 | Soak report: heap slope and max | Planned |
+| P6 | Render cost independent of off-screen objects | RND-05, RND-03, RND-04 | 6.5, 6.6 | Benchmark: same on-screen count with 0 vs 5,000 off-screen enemies | Planned |
+| P7 | Consistent behavior across refresh rates | SIM-01, SIM-11, RND-06 | 1.1, 8.2 | Determinism test: same seed + inputs at 60/120/144 Hz -> same world hash | Planned |
+| P8 | No per-entity timer or animation loop | SIM-01, hot-path-rules | 1.1 | Lint rule bans `setTimeout`/`setInterval`/`requestAnimationFrame` outside the loop module | Planned |
+
+## Quality
+
+| # | Requirement | Spec(s) | Step(s) | Test / evidence | Status |
+|---|---|---|---|---|---|
+| Q1 | Responsive controls | APP-03, UI-02 | 2.3, 4.4 | Manual checklist; input-latency probe | Planned |
+| Q2 | Clear visual feedback | UI-04, RND-07 | 7.1 | Manual checklist, video | Planned |
+| Q3 | Smooth animation | RND-06 | 2.1, 7.1 | Interpolation test; benchmark | Planned |
+| Q4 | Readable state | UI-01, UI-02 | 4.2, 4.3 | Manual checklist | Planned |
+| Q5 | Sensible balance | DATA-04 | 3.6 | Bot run: win at wave 50 with strategy A, loss with weak strategy B | Planned |
+| Q6 | Polished presentation | UI-03, UI-04 | 7.3 | Manual checklist, fresh-player test | Planned |
+
+## Deliverables
+
+| # | Requirement | Spec(s) | Step(s) | Test / evidence | Status |
+|---|---|---|---|---|---|
+| D1 | Complete runnable project | definition-of-done | 0.1, 8.4 | `npm ci && npm run build` in CI; live-link smoke test | Planned |
+| D2 | README: architecture, rendering, bottlenecks, optimizations, measurement | — | 8.3 | Review checklist | Planned |
+| D3 | NUMBERS.md before/after for every optimization | PERF-03, PERF-05 | 5.4, 6.x, 8.3 | Each Phase 6 step adds a row from harness output | Planned |
+| D4 | Demo video prepared (script, checklist, live toggles) | PERF-04 | 8.5 | `docs/05-delivery/demo-video-script.md`, debug panel | Planned |
+
+## Engineering constraints (from the working instructions)
+
+| # | Constraint | Enforced by | Status |
+|---|---|---|---|
+| E1 | Core is pure: no DOM, canvas, wall clock | `tsconfig.core.json` (no DOM lib), ESLint `no-restricted-globals`, dependency test | Met (0.1, 0.2) |
+| E2 | No `Math.random` in core | ESLint `no-restricted-properties` | Met (0.1) |
+| E3 | Core never imports app/render/ui/adapters/data/composition | ESLint `no-restricted-imports` + `tests/architecture/dependency-rules.test.ts` | Met (0.1) |
+| E4 | No allocation patterns in hot-path files (Phase 6+) | ESLint rules on `*.hot.ts` + `tests/architecture/lint-rules.test.ts` | Met (0.1) |
+| E5 | Baseline implementations never deleted | Review checklist; flag registry test asserts baseline option exists for every flag | Met (0.3) |
+| E6 | Single composition root | Dependency test: only `src/composition/**` and `src/main.ts` import adapters/render | Met (0.1) |
