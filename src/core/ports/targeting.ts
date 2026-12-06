@@ -10,8 +10,8 @@ export interface TargetCandidates {
   count: number;
   /** EntityIds of the candidates. */
   readonly ids: Int32Array;
-  /** Path distance travelled (glossary "progress"). Higher = closer to the base. */
-  readonly progress: Float32Array;
+  /** Path distance left to the base (path length − progress). Lower = closer to the base. */
+  readonly remaining: Float32Array;
   readonly hp: Float32Array;
   /** Squared distance from the tower. */
   readonly dist2: Float32Array;
