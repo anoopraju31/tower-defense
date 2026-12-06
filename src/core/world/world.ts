@@ -1,20 +1,52 @@
-// Spec: SIM-02 (written before Phase 1). Interface only in step 0.2; the concrete World arrives in step 1.2.
-import type { EntityStore } from '../ports/entity-store';
+// Spec: SIM-02 §World.
+import type { ContentTables } from '../content/types';
 import type { EventSink } from '../ports/events';
 import type { Rng } from '../ports/rng';
 import type { SpatialIndex } from '../ports/spatial-index';
+import { ObjectStore } from './object-store';
+import { makeEnemyRecord, makeProjectileRecord, makeTowerRecord } from './records';
+import type { EnemyRecord, ProjectileRecord, TowerRecord } from './records';
 
-/**
- * Simulation state passed to every system. Fields listed here are the ones fixed by the architecture; economy,
- * map, and wave state are added by their specs (SIM-03, SIM-09, SIM-10) in Phase 1 and 3.
- */
+/** Store unions: systems narrow on `layout` once per update. Only the baseline layout exists until step 6.1. */
+export type EnemyStore = ObjectStore<EnemyRecord>;
+export type TowerStore = ObjectStore<TowerRecord>;
+export type ProjectileStore = ObjectStore<ProjectileRecord>;
+
+export type GameStatus = 'playing' | 'won' | 'lost';
+
+export interface WorldConfig {
+  readonly startingMoney: number;
+  readonly startingHealth: number;
+  /** Fraction of invested money returned on sell (SIM-10). */
+  readonly sellRefundRatio: number;
+  readonly capacity: { readonly enemies: number; readonly towers: number; readonly projectiles: number };
+}
+
+export const DEFAULT_WORLD_CONFIG: WorldConfig = {
+  startingMoney: 200,
+  startingHealth: 20,
+  sellRefundRatio: 0.7,
+  capacity: { enemies: 20_000, towers: 1_000, projectiles: 10_000 },
+};
+
+export interface Economy {
+  money: number;
+  health: number;
+  score: number;
+}
+
+/** Simulation state passed to every system (SIM-02). */
 export interface World {
   /** Ticks simulated since the game started. */
   tick: number;
-  readonly enemies: EntityStore;
-  readonly towers: EntityStore;
-  readonly projectiles: EntityStore;
-  /** Rebuilt every tick by the SpatialIndexRebuild system from enemy positions. Hot-swappable (flag `index`). */
+  status: GameStatus;
+  readonly config: WorldConfig;
+  readonly content: ContentTables;
+  readonly enemies: EnemyStore;
+  readonly towers: TowerStore;
+  readonly projectiles: ProjectileStore;
+  readonly economy: Economy;
+  /** Rebuilt every tick by SpatialIndexRebuild. Hot-swappable (flag `index`). */
   spatial: SpatialIndex;
   readonly rng: Rng;
   readonly events: EventSink;
@@ -22,3 +54,28 @@ export interface World {
 
 /** What renderers and the UI may see: the world, read-only. */
 export type ReadonlyWorld = Readonly<World>;
+
+export interface CreateWorldOptions {
+  readonly content: ContentTables;
+  readonly spatial: SpatialIndex;
+  readonly rng: Rng;
+  readonly events: EventSink;
+  readonly config?: WorldConfig;
+}
+
+export function createWorld(options: CreateWorldOptions): World {
+  const config = options.config ?? DEFAULT_WORLD_CONFIG;
+  return {
+    tick: 0,
+    status: 'playing',
+    config,
+    content: options.content,
+    enemies: new ObjectStore(config.capacity.enemies, makeEnemyRecord),
+    towers: new ObjectStore(config.capacity.towers, makeTowerRecord),
+    projectiles: new ObjectStore(config.capacity.projectiles, makeProjectileRecord),
+    economy: { money: config.startingMoney, health: config.startingHealth, score: 0 },
+    spatial: options.spatial,
+    rng: options.rng,
+    events: options.events,
+  };
+}

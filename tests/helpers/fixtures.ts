@@ -1,0 +1,52 @@
+// Shared deterministic fixtures for headless tests. Grows step by step (map in 1.3, systems in 1.4+).
+import { Mulberry32Rng } from '../../src/adapters/rng/mulberry32';
+import type { SpatialIndex } from '../../src/core/ports/spatial-index';
+import { createContentTables } from '../../src/core/content/types';
+import type { EnemyTypeDef, TowerTypeDef } from '../../src/core/content/types';
+import { EventQueue } from '../../src/core/world/event-queue';
+import { createWorld, DEFAULT_WORLD_CONFIG } from '../../src/core/world/world';
+import type { WorldConfig } from '../../src/core/world/world';
+
+export const TEST_ENEMIES: readonly EnemyTypeDef[] = [
+  { id: 'grunt', name: 'Grunt', hp: 10, speed: 60, radius: 8, reward: 5, score: 10, leakDamage: 1 },
+  { id: 'runner', name: 'Runner', hp: 4, speed: 120, radius: 6, reward: 3, score: 6, leakDamage: 1 },
+  { id: 'tank', name: 'Tank', hp: 100, speed: 30, radius: 12, reward: 20, score: 50, leakDamage: 5 },
+];
+
+export const TEST_TOWERS: readonly TowerTypeDef[] = [
+  {
+    id: 'rapid',
+    name: 'Rapid',
+    tiers: [
+      { cost: 50, damage: 2, range: 96, cooldownTicks: 10, projectileSpeed: 600 },
+      { cost: 40, damage: 3, range: 112, cooldownTicks: 8, projectileSpeed: 650 },
+      { cost: 80, damage: 5, range: 128, cooldownTicks: 6, projectileSpeed: 700 },
+    ],
+  },
+];
+
+/** Placeholder until BruteForceIndex exists (step 1.5): finds nothing. */
+const EMPTY_INDEX: SpatialIndex = {
+  kind: 'brute',
+  pointsTested: 0,
+  rebuild: () => {},
+  queryCircle: () => 0,
+  queryRect: () => 0,
+};
+
+export interface TestWorldOptions {
+  seed?: number;
+  config?: Partial<WorldConfig>;
+}
+
+export function makeTestWorld(options: TestWorldOptions = {}) {
+  const events = new EventQueue();
+  const world = createWorld({
+    content: createContentTables(TEST_TOWERS, TEST_ENEMIES),
+    spatial: EMPTY_INDEX,
+    rng: new Mulberry32Rng(options.seed ?? 1),
+    events,
+    config: { ...DEFAULT_WORLD_CONFIG, ...options.config },
+  });
+  return { world, events };
+}
