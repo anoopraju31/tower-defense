@@ -7,7 +7,7 @@ import { createContentTables } from '../../src/core/content/types';
 import type { EnemyTypeDef, TowerTypeDef } from '../../src/core/content/types';
 import { EventQueue } from '../../src/core/world/event-queue';
 import { createWorld, DEFAULT_WORLD_CONFIG } from '../../src/core/world/world';
-import type { WorldConfig } from '../../src/core/world/world';
+import type { SpawnEntry, WorldConfig } from '../../src/core/world/world';
 
 export const TEST_ENEMIES: readonly EnemyTypeDef[] = [
   { id: 'grunt', name: 'Grunt', hp: 10, speed: 60, radius: 8, reward: 5, score: 10, leakDamage: 1 },
@@ -77,6 +77,7 @@ export const TEST_MAP: MapDefinition = {
 
 export interface TestWorldOptions {
   map?: MapDefinition;
+  schedule?: readonly SpawnEntry[];
   seed?: number;
   config?: Partial<WorldConfig>;
 }
@@ -90,6 +91,7 @@ export function makeTestWorld(options: TestWorldOptions = {}) {
     rng: new Mulberry32Rng(options.seed ?? 1),
     events,
     config: { ...DEFAULT_WORLD_CONFIG, ...options.config },
+    schedule: options.schedule,
   });
   return { world, events };
 }
