@@ -31,11 +31,11 @@ get(id): R | undefined       // via Map<EntityId, R>
 
 ### Records (`src/core/world/records.ts`)
 
-| Record             | Fields                                                                                                                                          |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `EnemyRecord`      | `id, type (index into content.enemies), path (index), progress, x, y, prevX, prevY, hp, maxHp, speed, radius, reward, score, leakDamage, alive` |
-| `TowerRecord`      | `id, type, tier (1-based), tileX, tileY, x, y, range, damage, cooldownTicks, cooldownLeft, projectileSpeed, targetId, mode, invested`           |
-| `ProjectileRecord` | `id, x, y, prevX, prevY, targetId, targetX, targetY, damage, speed, alive`                                                                      |
+| Record             | Fields                                                                                                                                                                                                                    |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `EnemyRecord`      | `id, type (index into content.enemies), path (index), progress, x, y, prevX, prevY, hp, maxHp, speed, radius, reward, score, leakDamage, armor, slowResist, wave, slow, slowTicks, burnStacks, burnDps, burnTicks, alive` |
+| `TowerRecord`      | `id, type, tier (1-based), tileX, tileY, x, y, range, damage, cooldownTicks, cooldownLeft, projectileSpeed, targetId, mode, invested, firedTick, shotX, shotY`                                                            |
+| `ProjectileRecord` | `id, x, y, prevX, prevY, targetId, targetX, targetY, damage, speed, towerType, tier, alive`                                                                                                                               |
 
 ### World (`src/core/world/world.ts`)
 
@@ -46,10 +46,10 @@ interface World {
   readonly enemies: EnemyStore; readonly towers: TowerStore; readonly projectiles: ProjectileStore;
   readonly economy: { money: number; health: number; score: number };
   readonly towerAt: Int32Array;            // per tile: tower id or NO_ENTITY (-1)
-  readonly spawns: SpawnScheduleState;     // SIM-09 (Phase 1: flat schedule)
+  readonly waves: WaveState;               // SIM-09 (replaced the Phase 1 flat schedule in 3.5)
   spatial: SpatialIndex; readonly rng: Rng; readonly events: EventSink;
 }
-createWorld(options: { map, content, config, spatial, rng, events, schedule? }): World
+createWorld(options: { map, content, config, spatial, rng, events, waves? }): World  // waves default: content.waves
 ```
 
 `EnemyStore`, `TowerStore`, `ProjectileStore` are unions of the concrete store types (only `ObjectStore<...>` until 6.1).

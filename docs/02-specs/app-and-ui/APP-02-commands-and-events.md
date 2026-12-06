@@ -26,13 +26,13 @@ the tick it took effect on.
 
 ### Validation rules
 
-| Command            | Rejections (checked in this order)                                                                                | Effect                                                                                   |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `PlaceTower`       | `unknown-tower-type`, `out-of-bounds`, `tile-not-buildable`, `tile-occupied`, `insufficient-funds`, `tower-limit` | create tower at tile center with tier 1 stats; `towerAt` set; money −cost; `TowerPlaced` |
-| `UpgradeTower`     | `unknown-tower`, `max-tier`, `insufficient-funds`                                                                 | stats ← next tier; money −cost; `invested += cost`; `TowerUpgraded`                      |
-| `SellTower`        | `unknown-tower`                                                                                                   | refund (SIM-10); tower removed; tile freed; `TowerSold`                                  |
-| `SetTargetingMode` | `unknown-tower`                                                                                                   | `tower.mode = mode` (no event)                                                           |
-| `CallNextWave`     | `no-more-waves` (always in Phase 1; implemented in 3.5)                                                           | —                                                                                        |
+| Command            | Rejections (checked in this order)                                                                                | Effect                                                                                    |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `PlaceTower`       | `unknown-tower-type`, `out-of-bounds`, `tile-not-buildable`, `tile-occupied`, `insufficient-funds`, `tower-limit` | create tower at tile center with tier 1 stats; `towerAt` set; money −cost; `TowerPlaced`  |
+| `UpgradeTower`     | `unknown-tower`, `max-tier`, `insufficient-funds`                                                                 | stats ← next tier; money −cost; `invested += cost`; `TowerUpgraded`                       |
+| `SellTower`        | `unknown-tower`                                                                                                   | refund (SIM-10); tower removed; tile freed; `TowerSold`                                   |
+| `SetTargetingMode` | `unknown-tower`                                                                                                   | `tower.mode = mode` (no event)                                                            |
+| `CallNextWave`     | `no-more-waves`, `wave-spawning` (3.5)                                                                            | start the next wave now; early bonus (SIM-09/SIM-10); `WaveStarted { calledEarly: true }` |
 
 Commands validated OK at submit time can still be rejected at apply time (for example, two placements on the same tile
 in one frame); the result of `applyCommand` is recorded and rejected commands are not logged.

@@ -43,7 +43,7 @@ interface UiState extends RenderOverlay {
 }
 ```
 
-### Bindings (Phase 2)
+### Bindings (Phase 2; Phase 3 adds the last four rows)
 
 | Input                                    | Action                                                                              |
 | ---------------------------------------- | ----------------------------------------------------------------------------------- |
@@ -55,6 +55,13 @@ interface UiState extends RenderOverlay {
 | Wheel                                    | Zoom about the cursor (`factor = exp(−deltaY × 0.0015)`)                            |
 | `W A S D` / arrows                       | Pan at 900 CSS px/s (frame-time based: camera is presentation, not simulation)      |
 | `+` / `-`                                | Zoom about the viewport center                                                      |
+| `U`                                      | `UpgradeTower` on the selected tower                                                |
+| `X` / `Delete`                           | `SellTower` on the selected tower (selection clears when it disappears)             |
+| `T`                                      | `SetTargetingMode`: cycle first → last → strongest → closest on the selected tower  |
+| `N` / `Space`                            | `CallNextWave`                                                                      |
+
+The Phase 3 keys keep the game fully playable before the tower panel and HUD (UI-02/UI-03, Phase 4), which will
+dispatch the same commands from buttons.
 
 Hover: each frame the pointer's tile is recomputed (the camera may have moved). In build mode `hoverValid` uses the core
 `validateCommand` for `PlaceTower`, so the preview and the real rule can never disagree.

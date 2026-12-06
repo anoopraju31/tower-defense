@@ -1,7 +1,7 @@
 # SIM-10: Economy and scoring
 
 - **ID:** SIM-10
-- **Status:** Draft — Phase 1 rules accepted; wave bonuses and balance completed in step 3.6
+- **Status:** Accepted (3.5 bonuses; 3.6 balance)
 - **Implements requirements:** F9, F10, F11, F12
 - **Built in step(s):** 1.7, 1.8 (core rules), 3.5–3.6 (bonuses, balance)
 - **Related:** SIM-07, APP-02, DATA-04
@@ -15,14 +15,15 @@ Define money, health, and score: where they start, what changes them, and the se
 `world.economy = { money, health, score }`, initial values from `WorldConfig`:
 `startingMoney`, `startingHealth`, `sellRefundPercent` (integer, default 70).
 
-| Change                        | Rule                                                                | Where  |
-| ----------------------------- | ------------------------------------------------------------------- | ------ |
-| Place tower                   | `money −= tiers[0].cost`; `invested = cost`                         | APP-02 |
-| Upgrade tower                 | `money −= tiers[tier].cost`; `invested += cost`                     | APP-02 |
-| Sell tower                    | `money += floor(invested × sellRefundPercent / 100)` (integer math) | APP-02 |
-| Kill                          | `money += reward`; `score += score` (per enemy type)                | SIM-07 |
-| Leak                          | `health −= leakDamage` (min 0)                                      | SIM-07 |
-| Wave clear / early call bonus | defined in 3.5                                                      | SIM-09 |
+| Change        | Rule                                                                     | Where  |
+| ------------- | ------------------------------------------------------------------------ | ------ |
+| Place tower   | `money −= tiers[0].cost`; `invested = cost`                              | APP-02 |
+| Upgrade tower | `money −= tiers[tier].cost`; `invested += cost`                          | APP-02 |
+| Sell tower    | `money += floor(invested × sellRefundPercent / 100)` (integer math)      | APP-02 |
+| Kill          | `money += reward`; `score += score` (per enemy type)                     | SIM-07 |
+| Leak          | `health −= leakDamage` (min 0)                                           | SIM-07 |
+| Wave clear    | `money += wave.clearBonus`; `score += 25 × waveNumber`                   | SIM-09 |
+| Early call    | `money += floor(remainingCountdownTicks / 60 × earlyCallBonusPerSecond)` | SIM-09 |
 
 ## Invariants
 
@@ -51,4 +52,4 @@ Covered by `tests/core/combat.test.ts` and `tests/core/commands.test.ts`.
 
 ## Open questions
 
-- Interest / end-of-wave income: decide in 3.6 from bot balance runs.
+- None. (Interest was considered in 3.6 and not added: clear bonuses plus early-call bonuses gave enough economic choice.)

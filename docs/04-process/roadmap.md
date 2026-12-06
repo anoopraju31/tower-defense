@@ -34,7 +34,7 @@ Specs written: SIM-01..07, SIM-11, APP-02 (and SIM-10 core parts).
 
 **Gate:** deterministic headless scripted scenarios pass from a seed, no rendering.
 
-## Phase 2 — Naive rendering and input 🔄 (steps done; awaiting gate review)
+## Phase 2 — Naive rendering and input ✅ (gate accepted 2026-12-06)
 
 Specs written: RND-01, RND-02, RND-05, RND-06, APP-03.
 
@@ -46,7 +46,7 @@ Specs written: RND-01, RND-02, RND-05, RND-06, APP-03.
 
 **Gate:** towers visibly shoot enemies on screen.
 
-## Phase 3 — Gameplay content (data-driven) ⏳
+## Phase 3 — Gameplay content (data-driven) 🔄
 
 Specs written: DATA-01..04, SIM-08, SIM-09, SIM-10.
 

@@ -30,16 +30,16 @@ readonly log: readonly LoggedCommand[]
 
 ### Canonical order (`SYSTEM_ORDER`, ids in `src/core/systems/system-ids.ts`)
 
-| Id  | System              | Phase 1 behavior                                                              |
-| --- | ------------------- | ----------------------------------------------------------------------------- |
-| 0   | WaveSpawner         | Spawns scheduled enemies whose tick has come (SIM-09 extends to waves in 3.5) |
-| 1   | EnemyMovement       | prev ← pos; progress += speed·dt; position from path; leaks (SIM-07)          |
-| 2   | SpatialIndexRebuild | Rebuilds `world.spatial` from alive enemies                                   |
-| 3   | TowerTargeting      | Chooses targets (SIM-06)                                                      |
-| 4   | TowerFiring         | Cooldowns, spawn projectiles (SIM-07)                                         |
-| 5   | ProjectileMovement  | Homing move + collision + damage + kills (SIM-07)                             |
-| 6   | StatusEffects       | Added in 3.4                                                                  |
-| 7   | Cleanup             | Removes entities with `alive === false`                                       |
+| Id  | System              | Phase 1 behavior                                                     |
+| --- | ------------------- | -------------------------------------------------------------------- |
+| 0   | WaveSpawner         | Wave clear check, wave start, spawning (SIM-09)                      |
+| 1   | EnemyMovement       | prev ← pos; progress += speed·dt; position from path; leaks (SIM-07) |
+| 2   | SpatialIndexRebuild | Rebuilds `world.spatial` from alive enemies                          |
+| 3   | TowerTargeting      | Chooses targets (SIM-06)                                             |
+| 4   | TowerFiring         | Cooldowns, spawn projectiles (SIM-07)                                |
+| 5   | ProjectileMovement  | Homing move + collision + damage + kills (SIM-07)                    |
+| 6   | StatusEffects       | Burn damage, effect timers (SIM-08)                                  |
+| 7   | Cleanup             | Removes entities with `alive === false`                              |
 
 A pipeline may contain a subset of systems (for example, before StatusEffects exists), but always in this relative order.
 
